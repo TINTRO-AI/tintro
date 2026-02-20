@@ -6,7 +6,7 @@ const buttons = document.querySelectorAll(
 // Add click event to all
 buttons.forEach(button => {
   button.addEventListener("click", () => {
-    window.location.href = "../login page/login.html";
+    window.location.href = "../html/login.html";
   });
 });
 
