@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tintro – Design Editor</title>
+  <link rel="stylesheet" href="../css/canvas.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body>
+  <div class="app-wrapper">
+
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="logo">
+        <svg class="logo-icon" width="22" height="22" viewBox="0 0 22 22" fill="none">
+          <path d="M4 11L9 16L18 6" stroke="url(#lg)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <defs>
+            <linearGradient id="lg" x1="4" y1="6" x2="18" y2="16" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#a855f7"/>
+              <stop offset="1" stop-color="#6366f1"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <span class="logo-text">Tintro</span>
+      </div>
+      <nav class="top-nav">
+        <a href="#">Templates</a>
+        <a href="#">My Designs</a>
+        <a href="#">Explore</a>
+      </nav>
+    </header>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <button class="tool-btn" title="Refresh"><i class="fa-solid fa-arrows-rotate"></i></button>
+        <div class="select-wrap">
+          <select class="font-select"><option>Inter</option><option>Sora</option><option>DM Sans</option></select>
+          <i class="fa-solid fa-chevron-down sel-arrow"></i>
+        </div>
+        <div class="select-wrap">
+          <select class="size-select"><option>32</option><option>24</option><option>48</option></select>
+          <i class="fa-solid fa-chevron-down sel-arrow"></i>
+        </div>
+        <button class="color-btn" title="Color"><span class="color-dot"></span></button>
+        <button class="tool-btn fmt-btn"><b>B</b></button>
+        <button class="tool-btn fmt-btn italic-b"><em>I</em></button>
+        <button class="tool-btn fmt-btn"><i class="fa-solid fa-layer-group"></i></button>
+        <button class="tool-btn effects-btn">Effects</button>
+      </div>
+      <div class="toolbar-right">
+        <button class="tool-btn"><i class="fa-solid fa-undo"></i></button>
+        <button class="tool-btn"><i class="fa-solid fa-redo"></i></button>
+        <button class="download-btn"><i class="fa-solid fa-download"></i> Download</button>
+      </div>
+    </div>
+
+    <!-- Main Layout -->
+    <div class="main-layout">
+
+      <!-- Left Sidebar -->
+      <aside class="left-sidebar">
+        <button class="side-btn active"><i class="fa-solid fa-grip"></i></button>
+        <button class="side-btn"><i class="fa-regular fa-copy"></i></button>
+        <button class="side-btn"><i class="fa-solid fa-upload"></i></button>
+        <button class="side-btn"><i class="fa-solid fa-bolt"></i></button>
+        <div class="side-spacer"></div>
+        <button class="side-btn add-btn"><i class="fa-solid fa-plus"></i></button>
+      </aside>
+
+<!-- Canvas -->
+<main class="canvas-area">
+  <div class="canvas-wrapper">
+
+    <!-- Editable Canvas -->
+    <div class="canvas" contenteditable="true">
+      <p class="placeholder">Start designing here...</p>
+    </div>
+
+    <!-- Bottom Bar (FIXED POSITION) -->
+    <div class="canvas-bottom-bar">
+      <div class="bottom-tools">
+        <button class="bottom-btn"><i class="fa-solid fa-t"></i></button>
+        <button class="bottom-btn"><i class="fa-solid fa-crop-simple"></i></button>
+        <button class="bottom-btn"><i class="fa-solid fa-grip"></i></button>
+      </div>
+
+      <div class="bottom-adds">
+        <button class="bottom-add"><i class="fa-solid fa-minus"></i></button>
+        <button class="bottom-add"><i class="fa-solid fa-plus"></i></button>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+      <!-- Right Sidebar -->
+      <aside class="right-sidebar">
+        <a href="#" class="panel-item active">
+          <i class="fa-regular fa-square-check"></i><span>Templates</span>
+        </a>
+        <a href="#" class="panel-item">
+          <i class="fa-solid fa-cloud-arrow-up"></i><span>Uploads</span>
+        </a>
+        <a href="#" class="panel-item">
+          <i class="fa-solid fa-triangle-exclamation"></i><span>Elements</span>
+        </a>
+        <a href="#" class="panel-item">
+          <i class="fa-solid fa-t"></i><span>Text</span>
+        </a>
+        <a href="#" class="panel-item">
+          <i class="fa-solid fa-image"></i><span>Background</span>
+        </a>
+      </aside>
+
+    </div>
+  </div>
+</body>
+</html>
