@@ -1,1 +1,1 @@
-# printfolio-ai
+# Tintro_AI
