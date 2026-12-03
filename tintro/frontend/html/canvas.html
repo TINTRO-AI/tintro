@@ -37,22 +37,26 @@
       <div class="toolbar-left">
         <button class="tool-btn" title="Refresh"><i class="fa-solid fa-arrows-rotate"></i></button>
         <div class="select-wrap">
-          <select class="font-select"><option>Inter</option><option>Sora</option><option>DM Sans</option></select>
+          <select class="font-select" title="Font family" aria-label="Font family">
+            <option>Inter</option>
+            <option>Sora</option>
+            <option>DM Sans</option>
+          </select>
           <i class="fa-solid fa-chevron-down sel-arrow"></i>
         </div>
         <div class="select-wrap">
-          <select class="size-select"><option>32</option><option>24</option><option>48</option></select>
+          <select class="size-select" title="Font size" aria-label="Font size"><option>32</option><option>24</option><option>48</option></select>
           <i class="fa-solid fa-chevron-down sel-arrow"></i>
         </div>
         <button class="color-btn" title="Color"><span class="color-dot"></span></button>
         <button class="tool-btn fmt-btn"><b>B</b></button>
         <button class="tool-btn fmt-btn italic-b"><em>I</em></button>
-        <button class="tool-btn fmt-btn"><i class="fa-solid fa-layer-group"></i></button>
+        <button type="button" class="tool-btn fmt-btn" title="Layers" aria-label="Layers"><i class="fa-solid fa-layer-group" aria-hidden="true"></i></button>
         <button class="tool-btn effects-btn">Effects</button>
       </div>
       <div class="toolbar-right">
-        <button class="tool-btn"><i class="fa-solid fa-undo"></i></button>
-        <button class="tool-btn"><i class="fa-solid fa-redo"></i></button>
+        <button type="button" class="tool-btn" title="Undo" aria-label="Undo"><i class="fa-solid fa-undo" aria-hidden="true"></i></button>
+        <button type="button" class="tool-btn" title="Redo" aria-label="Redo"><i class="fa-solid fa-redo" aria-hidden="true"></i></button>
         <button class="download-btn"><i class="fa-solid fa-download"></i> Download</button>
       </div>
     </div>
@@ -62,12 +66,12 @@
 
       <!-- Left Sidebar -->
       <aside class="left-sidebar">
-        <button class="side-btn active"><i class="fa-solid fa-grip"></i></button>
-        <button class="side-btn"><i class="fa-regular fa-copy"></i></button>
-        <button class="side-btn"><i class="fa-solid fa-upload"></i></button>
-        <button class="side-btn"><i class="fa-solid fa-bolt"></i></button>
+        <button type="button" class="side-btn active" title="Templates" aria-label="Templates"><i class="fa-solid fa-grip" aria-hidden="true"></i></button>
+        <button type="button" class="side-btn" title="Copy" aria-label="Copy"><i class="fa-regular fa-copy" aria-hidden="true"></i></button>
+        <button type="button" class="side-btn" title="Upload" aria-label="Upload"><i class="fa-solid fa-upload" aria-hidden="true"></i></button>
+        <button type="button" class="side-btn" title="Magic tools" aria-label="Magic tools"><i class="fa-solid fa-bolt" aria-hidden="true"></i></button>
         <div class="side-spacer"></div>
-        <button class="side-btn add-btn"><i class="fa-solid fa-plus"></i></button>
+        <button type="button" class="side-btn add-btn" title="Add" aria-label="Add"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
       </aside>
 
 <!-- Canvas -->
@@ -84,12 +88,12 @@
       <div class="bottom-tools">
         <button class="bottom-btn"><i class="fa-solid fa-t"></i></button>
         <button class="bottom-btn"><i class="fa-solid fa-crop-simple"></i></button>
-        <button class="bottom-btn"><i class="fa-solid fa-grip"></i></button>
+        <button type="button" class="bottom-btn" title="Grid" aria-label="Grid"><i class="fa-solid fa-grip" aria-hidden="true"></i></button>
       </div>
 
       <div class="bottom-adds">
-        <button class="bottom-add"><i class="fa-solid fa-minus"></i></button>
-        <button class="bottom-add"><i class="fa-solid fa-plus"></i></button>
+        <button class="bottom-add" title="Zoom out" aria-label="Zoom out"><i class="fa-solid fa-minus" aria-hidden="true"></i></button>
+        <button type="button" class="bottom-add" title="Zoom in" aria-label="Zoom in"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
       </div>
     </div>
 
