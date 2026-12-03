@@ -1,1 +1,2 @@
 # Tintro_AI
+# tintro
