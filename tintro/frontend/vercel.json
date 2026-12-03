@@ -3,7 +3,7 @@
   "rewrites": [
     {
       "source": "/",
-      "destination": "/html/home.html"
+      "destination": "/html/ui-page.html"
     }
   ]
 }
