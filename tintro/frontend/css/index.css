@@ -84,8 +84,8 @@ a {
     letter-spacing: 0.5px;
     background: linear-gradient(90deg, #7c3aed, #06b6d4, #9333ea);
     background-size: 200% auto;
-    background-clip: text;
     -webkit-background-clip: text;
+    background-clip: text;
     -webkit-text-fill-color: transparent;
     animation: gradientMove 4s linear infinite;
     position: relative;
@@ -228,7 +228,6 @@ a {
     padding: 0 var(--spacer-md) 10px;
     list-style: none;
     -ms-overflow-style: none;
-    scrollbar-width: none;
 }
 
 .quick-nav__list::-webkit-scrollbar {
