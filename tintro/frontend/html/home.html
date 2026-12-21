@@ -1,104 +1,381 @@
+
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Tintro</title>
-<link rel="stylesheet" href="../css/home.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+        content="Tintro - Discover, create and share creative designs.">
+
+    <title>Tintro | Discover. Create. Inspire.</title>
+
+    <link rel="stylesheet" href="../css/home.css">
+
+    <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
 
 <body>
 
-         <header class="top-nav">
+<!-- NAVBAR -->
 
-<div class="top-nav__left">
+<header class="top-nav">
 
-<span class="top-nav__brand">Tintro</span>
+    <div class="top-nav__left">
 
-</div>
+        <button class="menu-toggle" id="menuToggle"
+                aria-label="Toggle sidebar">
+            <i class="fa-solid fa-bars"></i>
+        </button>
 
+        <a href="home.html" class="top-nav__brand">
+            Tintro
+        </a>
 
-<div class="top-nav__right">
+    </div>
 
-<button class="btn-upgrade">
-<i class="fa-solid fa-crown"></i>
-Try Pro
-</button>
+    <div class="top-nav__right">
 
-</div>
+        <a href="upload.html" class="btn-upload">
+            <i class="fa-solid fa-plus"></i>
+            Upload
+        </a>
+
+        <button class="btn-upgrade">
+            <i class="fa-solid fa-crown"></i>
+            Try Pro
+        </button>
+
+        <a href="profile.html" class="profile-icon"
+           aria-label="Profile">
+            <i class="fa-solid fa-user"></i>
+        </a>
+
+    </div>
 
 </header>
 
+
 <div class="dashboard">
 
-<!-- LEFT SIDEBAR -->
-<div class="sidebar">
-    <i class="fa-solid fa-bars"></i>
+    <!-- SIDEBAR -->
 
-    <div class="nav-icons">
-        <i class="fa-solid fa-house"></i>
-        <i class="fa-solid fa-layer-group"></i>
-        <i class="fa-solid fa-magnifying-glass"></i>
-        <i class="fa-solid fa-user"></i>
-    </div>
+    <aside class="sidebar" id="sidebar">
+
+        <nav class="nav-icons">
+
+            <a href="home.html" class="active">
+                <i class="fa-solid fa-house"></i>
+                <span>Home</span>
+            </a>
+
+            <a href="explore.html">
+                <i class="fa-solid fa-compass"></i>
+                <span>Explore</span>
+            </a>
+
+            <a href="projects.html">
+                <i class="fa-solid fa-folder"></i>
+                <span>My Projects</span>
+            </a>
+
+            <a href="favorites.html">
+                <i class="fa-solid fa-heart"></i>
+                <span>Favorites</span>
+            </a>
+
+            <a href="community.html">
+                <i class="fa-solid fa-users"></i>
+                <span>Community</span>
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <a href="settings.html">
+                <i class="fa-solid fa-gear"></i>
+                <span>Settings</span>
+            </a>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main">
+
+
+        <!-- SEARCH -->
+
+        <section class="topbar">
+
+            <div class="search">
+
+                <i class="fa-solid fa-magnifying-glass"></i>
+
+                <input
+                    type="search"
+                    id="searchInput"
+                    placeholder="Search templates, designs..."
+                    aria-label="Search templates"
+                >
+
+            </div>
+
+        </section>
+
+
+        <!-- HERO -->
+
+        <section class="hero">
+
+            <div class="hero-left">
+
+                <span class="tag">GLIMPSE YOU</span>
+
+                <h1>
+                    YOUR IDEAS.<br>
+                    YOUR BEST WORKS.
+                </h1>
+
+                <p>
+                    Discover inspiration, explore creative
+                    templates and bring your imagination to life.
+                </p>
+
+                <a href="explore.html" class="btn">
+                    Explore Templates
+                    <i class="fa-solid fa-arrow-right"></i>
+                </a>
+
+            </div>
+
+
+            <div class="hero-right">
+
+                <img src="../images/hero1.jpg"
+                     alt="Creative poster design">
+
+                <img src="../images/hero2.jpg"
+                     alt="Social media design">
+
+                <img src="../images/hero3.jpg"
+                     alt="Presentation design">
+
+            </div>
+
+        </section>
+
+
+        <!-- CATEGORIES -->
+
+        <section class="categories">
+
+            <div class="section-header">
+                <h2>Explore Categories</h2>
+                <a href="explore.html">View All</a>
+            </div>
+
+            <div class="category-list">
+
+                <button class="category-btn active"
+                        data-category="all">All</button>
+
+                <button class="category-btn"
+                        data-category="posters">Posters</button>
+
+                <button class="category-btn"
+                        data-category="social">Social Media</button>
+
+                <button class="category-btn"
+                        data-category="presentations">Presentations</button>
+
+                <button class="category-btn"
+                        data-category="logos">Logos</button>
+
+                <button class="category-btn"
+                        data-category="resumes">Resumes</button>
+
+            </div>
+
+        </section>
+
+
+        <!-- POPULAR TEMPLATES -->
+
+        <section class="popular">
+
+            <div class="section-header">
+
+                <div>
+                    <h2>Popular Templates</h2>
+                    <p>Discover designs loved by creators.</p>
+                </div>
+
+                <a href="explore.html">Explore All</a>
+
+            </div>
+
+
+            <div class="cards" id="templateGrid">
+
+
+                <!-- CARD 1 -->
+
+                <article class="card"
+                    data-title="Creative Poster"
+                    data-category="posters">
+
+                    <div class="card-image">
+
+                        <img src="../images/poster.jpg"
+                             alt="Creative poster">
+
+                        <button class="favorite-btn"
+                                aria-label="Add to favorites">
+                            <i class="fa-regular fa-heart"></i>
+                        </button>
+
+                    </div>
+
+                    <div class="card-info">
+
+                        <span>POSTER</span>
+
+                        <h3>Creative Poster</h3>
+
+                        <a href="editor.html"
+                           class="view-btn">
+                            Edit Design
+                        </a>
+
+                    </div>
+
+                </article>
+
+
+                <!-- CARD 2 -->
+
+                <article class="card"
+                    data-title="Modern Presentation"
+                    data-category="presentations">
+
+                    <div class="card-image">
+
+                        <img src="../images/presentation.jpg"
+                             alt="Modern presentation">
+
+                        <button class="favorite-btn"
+                                aria-label="Add to favorites">
+                            <i class="fa-regular fa-heart"></i>
+                        </button>
+
+                    </div>
+
+                    <div class="card-info">
+
+                        <span>PRESENTATION</span>
+
+                        <h3>Modern Presentation</h3>
+
+                        <a href="editor.html"
+                           class="view-btn">
+                            Edit Design
+                        </a>
+
+                    </div>
+
+                </article>
+
+
+                <!-- CARD 3 -->
+
+                <article class="card"
+                    data-title="Social Media Kit"
+                    data-category="social">
+
+                    <div class="card-image">
+
+                        <img src="../images/social.jpg"
+                             alt="Social media template">
+
+                        <button class="favorite-btn"
+                                aria-label="Add to favorites">
+                            <i class="fa-regular fa-heart"></i>
+                        </button>
+
+                    </div>
+
+                    <div class="card-info">
+
+                        <span>SOCIAL MEDIA</span>
+
+                        <h3>Social Media Kit</h3>
+
+                        <a href="editor.html"
+                           class="view-btn">
+                            Edit Design
+                        </a>
+
+                    </div>
+
+                </article>
+
+
+            </div>
+
+            <p id="emptyMessage" hidden>
+                No templates found.
+            </p>
+
+        </section>
+
+
+        <!-- COMMUNITY BANNER -->
+
+        <section class="community">
+
+            <div>
+                <h2>Creativity deserves to be seen.</h2>
+
+                <p>
+                    Share your work, inspire others
+                    and become part of our creative community.
+                </p>
+
+                <a href="upload.html" class="btn">
+                    Share Your Work
+                </a>
+            </div>
+
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+
+        </section>
+
+
+        <!-- FOOTER -->
+
+        <footer class="footer">
+
+            <h2>Tintro</h2>
+
+            <p>Discover. Create. Inspire.</p>
+
+            <p>&copy; 2026 Tintro. All rights reserved.</p>
+
+        </footer>
+
+    </main>
+
 </div>
 
 
-<!-- MAIN CONTENT -->
-<div class="main">
-
-<!-- SEARCH -->
-<div class="topbar">
-
-<div class="search">
-<i class="fa-solid fa-search"></i>
-<input type="text" placeholder="Search templates, designs...">
-</div>
-
-</div>
-
-
-<!-- HERO SECTION -->
-<div class="hero">
-
-<div class="hero-left">
-
-<div class="tag">GLIMPSE YOU</div>
-
-<h2>YOUR BEST<br>WORKS HERE</h2>
-
-<button class="btn">Click Here</button>
-
-</div>
-
-<div class="hero-right">
-
-<img src="https://picsum.photos/120/80" alt="Example creative work">
-<img src="https://picsum.photos/120/80" alt="Example creative work">
-<img src="https://picsum.photos/120/80" alt="Example creative work">
-
-</div>
-
-</div>
-
-
-<!-- POPULAR -->
-<h3 class="section-title">Popular</h3>
-
-<div class="cards">
-
-<div class="card"></div>
-
-<div class="card"></div>
-<div class="card"></div>
-<div class="card"></div>
-<div class="card"></div>
-<div class="card"></div>
-
-</div>
-
-</div>
+<script src="../js/home.js" defer></script>
 
 </body>
 </html>
