@@ -1020,3 +1020,112 @@ a {
     }
 
 }
+
+
+
+/* =====================================
+   TINTRO - MORE VISIBLE ANIMATIONS
+===================================== */
+
+/* Make the background glow move visibly */
+.visual-panel::before {
+    animation: visibleGlow 5s ease-in-out infinite alternate !important;
+}
+
+.visual-panel::after {
+    animation: visibleGlow 7s ease-in-out infinite alternate-reverse !important;
+}
+
+@keyframes visibleGlow {
+    0% {
+        transform: translate(0, 0) scale(0.8);
+        opacity: 0.5;
+    }
+    100% {
+        transform: translate(100px, 60px) scale(1.3);
+        opacity: 1;
+    }
+}
+
+/* Main card: noticeable floating and rotation */
+.art-card-one {
+    animation: visibleMainCard 3s ease-in-out infinite !important;
+}
+
+@keyframes visibleMainCard {
+    0%, 100% {
+        transform: translateX(-50%) translateY(0) rotate(-6deg);
+    }
+    50% {
+        transform: translateX(-50%) translateY(-28px) rotate(2deg);
+    }
+}
+
+/* Small card floats independently */
+.art-card-two {
+    animation: visibleSmallCard 2.8s ease-in-out infinite !important;
+}
+
+@keyframes visibleSmallCard {
+    0%, 100% {
+        transform: translateY(0) rotate(10deg);
+    }
+    50% {
+        transform: translateY(-30px) rotate(-5deg);
+    }
+}
+
+/* Decorative circles move around */
+.circle-one {
+    animation: visibleCircleOne 4s ease-in-out infinite alternate !important;
+}
+
+.circle-two {
+    animation: visibleCircleTwo 3.5s ease-in-out infinite alternate !important;
+}
+
+@keyframes visibleCircleOne {
+    to {
+        transform: translate(35px, -35px) scale(1.2);
+    }
+}
+
+@keyframes visibleCircleTwo {
+    to {
+        transform: translate(-30px, 30px) scale(0.8);
+    }
+}
+
+/* Star rotates */
+.art-card-one > i {
+    animation: starSpin 4s linear infinite !important;
+}
+
+@keyframes starSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Artwork reacts to mouse hover */
+.artwork:hover .art-card-one {
+    filter: brightness(1.1);
+}
+
+.artwork:hover .art-card-two {
+    transform: rotate(-8deg) scale(1.08);
+}
+
+/* Login button has continuous subtle shine */
+.login-btn::before {
+    animation: buttonShine 4s ease-in-out infinite;
+}
+
+@keyframes buttonShine {
+    0%, 60%, 100% {
+        left: -120%;
+    }
+    85% {
+        left: 150%;
+    }
+}
