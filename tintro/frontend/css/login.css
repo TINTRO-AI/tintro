@@ -1,7 +1,7 @@
 
-/* ==============================
-   TINTRO LOGIN PAGE
-================================ */
+/* =========================================
+   TINTRO - ANIMATED LOGIN PAGE
+========================================= */
 
 * {
     margin: 0;
@@ -32,9 +32,9 @@ a {
 }
 
 
-/* ==============================
+/* =========================================
    MAIN LAYOUT
-================================ */
+========================================= */
 
 .auth-container {
     min-height: 100vh;
@@ -43,14 +43,15 @@ a {
 }
 
 
-/* ==============================
+/* =========================================
    LEFT VISUAL PANEL
-================================ */
+========================================= */
 
 .visual-panel {
     position: relative;
     min-height: 100vh;
     overflow: hidden;
+    isolation: isolate;
 
     padding: 40px 55px;
 
@@ -66,8 +67,62 @@ a {
     );
 }
 
+/* Animated background glows */
 
-/* BRAND */
+.visual-panel::before,
+.visual-panel::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    border-radius: 50%;
+    pointer-events: none;
+    filter: blur(12px);
+}
+
+.visual-panel::before {
+    width: 380px;
+    height: 380px;
+    top: 10%;
+    left: -140px;
+
+    background: rgba(108, 140, 255, 0.25);
+
+    animation: glowOne 10s ease-in-out infinite alternate;
+}
+
+.visual-panel::after {
+    width: 420px;
+    height: 420px;
+    right: -150px;
+    bottom: 0;
+
+    background: rgba(169, 128, 255, 0.25);
+
+    animation: glowTwo 12s ease-in-out infinite alternate;
+}
+
+@keyframes glowOne {
+    0% {
+        transform: translate(0, 0) scale(0.9);
+    }
+    100% {
+        transform: translate(70px, 50px) scale(1.2);
+    }
+}
+
+@keyframes glowTwo {
+    0% {
+        transform: translate(0, 0) scale(1);
+    }
+    100% {
+        transform: translate(-70px, -50px) scale(1.2);
+    }
+}
+
+
+/* =========================================
+   BRAND
+========================================= */
 
 .brand {
     position: relative;
@@ -80,6 +135,8 @@ a {
     color: var(--dark);
     font-size: 27px;
     font-weight: 800;
+
+    animation: slideDown 0.8s ease both;
 }
 
 .brand-icon {
@@ -98,10 +155,23 @@ a {
         var(--primary),
         var(--secondary)
     );
+
+    animation: iconPulse 3s ease-in-out infinite;
+}
+
+@keyframes iconPulse {
+    0%, 100% {
+        box-shadow: 0 0 0 0 rgba(108, 140, 255, 0.3);
+    }
+    50% {
+        box-shadow: 0 0 0 10px rgba(108, 140, 255, 0);
+    }
 }
 
 
-/* VISUAL CONTENT */
+/* =========================================
+   VISUAL CONTENT
+========================================= */
 
 .visual-content {
     position: relative;
@@ -125,6 +195,10 @@ a {
     margin-bottom: 18px;
 }
 
+.visual-content .eyebrow {
+    animation: fadeUp 0.8s 0.2s ease both;
+}
+
 .visual-content h1 {
     font-size: clamp(38px, 5vw, 64px);
     line-height: 1.1;
@@ -133,6 +207,8 @@ a {
     letter-spacing: -2px;
 
     margin-bottom: 20px;
+
+    animation: fadeUp 0.8s 0.35s ease both;
 }
 
 .visual-content h1 span {
@@ -141,12 +217,23 @@ a {
     background: linear-gradient(
         90deg,
         #638bff,
-        #9a70ed
+        #9a70ed,
+        #638bff
     );
+
+    background-size: 200% auto;
 
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
+
+    animation: gradientFlow 5s linear infinite;
+}
+
+@keyframes gradientFlow {
+    to {
+        background-position: 200% center;
+    }
 }
 
 .visual-content > p {
@@ -156,12 +243,14 @@ a {
 
     font-size: 15px;
     line-height: 1.8;
+
+    animation: fadeUp 0.8s 0.5s ease both;
 }
 
 
-/* ==============================
+/* =========================================
    DECORATIVE ARTWORK
-================================ */
+========================================= */
 
 .artwork {
     position: relative;
@@ -180,6 +269,8 @@ a {
     box-shadow: 0 20px 45px rgba(87, 102, 170, 0.15);
 }
 
+/* Main floating card */
+
 .art-card-one {
     z-index: 2;
 
@@ -188,8 +279,6 @@ a {
 
     left: 50%;
     top: 20px;
-
-    transform: translateX(-50%) rotate(-6deg);
 
     padding: 24px;
 
@@ -200,6 +289,8 @@ a {
     );
 
     color: white;
+
+    animation: mainCardFloat 5s ease-in-out infinite;
 }
 
 .art-card-one span {
@@ -223,7 +314,32 @@ a {
 
     font-size: 27px;
     color: #ffdb83;
+
+    animation: starTwinkle 2s ease-in-out infinite;
 }
+
+@keyframes mainCardFloat {
+    0%, 100% {
+        transform: translateX(-50%) translateY(0) rotate(-6deg);
+    }
+    50% {
+        transform: translateX(-50%) translateY(-16px) rotate(-3deg);
+    }
+}
+
+@keyframes starTwinkle {
+    0%, 100% {
+        transform: rotate(0deg) scale(1);
+        opacity: 1;
+    }
+    50% {
+        transform: rotate(20deg) scale(1.2);
+        opacity: 0.7;
+    }
+}
+
+
+/* Small floating card */
 
 .art-card-two {
     z-index: 3;
@@ -234,8 +350,6 @@ a {
     right: 12px;
     bottom: 15px;
 
-    transform: rotate(10deg);
-
     background: white;
 
     display: flex;
@@ -245,6 +359,8 @@ a {
     gap: 12px;
 
     color: var(--primary);
+
+    animation: smallCardFloat 4s ease-in-out infinite;
 }
 
 .art-card-two i {
@@ -255,6 +371,18 @@ a {
     font-size: 10px;
     font-weight: 800;
 }
+
+@keyframes smallCardFloat {
+    0%, 100% {
+        transform: rotate(10deg) translateY(0);
+    }
+    50% {
+        transform: rotate(5deg) translateY(-18px);
+    }
+}
+
+
+/* Decorative circles */
 
 .art-circle {
     position: absolute;
@@ -269,6 +397,8 @@ a {
 
     top: 30px;
     left: 20px;
+
+    animation: circleOneFloat 6s ease-in-out infinite alternate;
 }
 
 .circle-two {
@@ -279,10 +409,32 @@ a {
 
     right: 30px;
     top: 30px;
+
+    animation: circleTwoFloat 5s ease-in-out infinite alternate;
+}
+
+@keyframes circleOneFloat {
+    from {
+        transform: translate(0, 0);
+    }
+    to {
+        transform: translate(18px, -20px);
+    }
+}
+
+@keyframes circleTwoFloat {
+    from {
+        transform: translate(0, 0);
+    }
+    to {
+        transform: translate(-15px, 22px);
+    }
 }
 
 
-/* FOOTER */
+/* =========================================
+   VISUAL FOOTER
+========================================= */
 
 .visual-footer {
     position: relative;
@@ -293,12 +445,14 @@ a {
 
     color: #777f99;
     font-size: 12px;
+
+    animation: fadeUp 0.8s 0.7s ease both;
 }
 
 
-/* ==============================
+/* =========================================
    RIGHT FORM PANEL
-================================ */
+========================================= */
 
 .form-panel {
     min-height: 100vh;
@@ -316,10 +470,25 @@ a {
 .login-wrapper {
     width: 100%;
     max-width: 410px;
+
+    animation: loginEntrance 0.9s 0.15s ease both;
+}
+
+@keyframes loginEntrance {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 
-/* FORM HEADING */
+/* =========================================
+   FORM HEADING
+========================================= */
 
 .form-heading {
     margin-bottom: 35px;
@@ -342,9 +511,9 @@ a {
 }
 
 
-/* ==============================
+/* =========================================
    INPUT FIELDS
-================================ */
+========================================= */
 
 .input-group {
     margin-bottom: 22px;
@@ -374,20 +543,32 @@ a {
 
     background: #fafbff;
 
-    transition: 0.25s;
+    transition: all 0.3s ease;
+}
+
+.input-field:hover {
+    border-color: #cbd5ff;
 }
 
 .input-field:focus-within {
     border-color: var(--primary);
 
-    box-shadow: 0 0 0 3px rgba(108, 140, 255, 0.12);
+    box-shadow: 0 0 0 4px rgba(108, 140, 255, 0.12);
 
     background: white;
+
+    transform: translateY(-2px);
 }
 
 .input-field > i {
     color: #969cb0;
     font-size: 15px;
+
+    transition: color 0.3s ease;
+}
+
+.input-field:focus-within > i {
+    color: var(--primary);
 }
 
 .input-field input {
@@ -408,7 +589,9 @@ a {
 }
 
 
-/* PASSWORD */
+/* =========================================
+   PASSWORD
+========================================= */
 
 .password-heading {
     display: flex;
@@ -420,6 +603,13 @@ a {
     font-size: 12px;
     color: var(--primary);
     font-weight: 700;
+
+    transition: color 0.3s ease;
+}
+
+.password-heading a:hover {
+    color: var(--secondary);
+    text-decoration: underline;
 }
 
 .toggle-password {
@@ -429,10 +619,20 @@ a {
     color: #969cb0;
 
     padding: 5px;
+    cursor: pointer;
+
+    transition: color 0.3s ease, transform 0.3s ease;
+}
+
+.toggle-password:hover {
+    color: var(--primary);
+    transform: scale(1.15);
 }
 
 
-/* ERROR MESSAGE */
+/* =========================================
+   ERROR MESSAGE
+========================================= */
 
 .error-message {
     display: block;
@@ -442,9 +642,9 @@ a {
 }
 
 
-/* ==============================
+/* =========================================
    FORM OPTIONS
-================================ */
+========================================= */
 
 .form-options {
     display: flex;
@@ -467,14 +667,18 @@ a {
 
 .remember input {
     accent-color: var(--primary);
+    cursor: pointer;
 }
 
 
-/* ==============================
+/* =========================================
    LOGIN BUTTON
-================================ */
+========================================= */
 
 .login-btn {
+    position: relative;
+    overflow: hidden;
+
     width: 100%;
     height: 52px;
 
@@ -501,13 +705,53 @@ a {
 
     box-shadow: 0 8px 18px rgba(108, 140, 255, 0.2);
 
-    transition: 0.3s;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* Shimmer effect */
+
+.login-btn::before {
+    content: "";
+
+    position: absolute;
+    top: 0;
+    left: -120%;
+
+    width: 70%;
+    height: 100%;
+
+    background: linear-gradient(
+        110deg,
+        transparent,
+        rgba(255, 255, 255, 0.35),
+        transparent
+    );
+
+    transform: skewX(-20deg);
+
+    transition: left 0.6s ease;
+}
+
+.login-btn:hover::before {
+    left: 150%;
 }
 
 .login-btn:hover {
-    transform: translateY(-2px);
+    transform: translateY(-3px);
 
-    box-shadow: 0 12px 22px rgba(108, 140, 255, 0.3);
+    box-shadow: 0 13px 25px rgba(108, 140, 255, 0.35);
+}
+
+.login-btn:active {
+    transform: translateY(0) scale(0.98);
+}
+
+.login-btn i {
+    transition: transform 0.3s ease;
+}
+
+.login-btn:hover i {
+    transform: translateX(5px);
 }
 
 .login-btn:disabled {
@@ -532,9 +776,9 @@ a {
 }
 
 
-/* ==============================
+/* =========================================
    DIVIDER
-================================ */
+========================================= */
 
 .divider {
     display: flex;
@@ -558,9 +802,9 @@ a {
 }
 
 
-/* ==============================
+/* =========================================
    GOOGLE BUTTON
-================================ */
+========================================= */
 
 .google-btn {
     width: 100%;
@@ -581,7 +825,8 @@ a {
     gap: 12px;
 
     cursor: pointer;
-    transition: 0.2s;
+
+    transition: all 0.3s ease;
 }
 
 .google-btn i {
@@ -592,12 +837,16 @@ a {
 .google-btn:hover {
     background: #f8f9ff;
     border-color: #cbd5ff;
+
+    transform: translateY(-3px);
+
+    box-shadow: 0 8px 20px rgba(70, 85, 140, 0.08);
 }
 
 
-/* ==============================
+/* =========================================
    SIGNUP
-================================ */
+========================================= */
 
 .signup-link {
     margin-top: 28px;
@@ -612,15 +861,19 @@ a {
     color: var(--primary);
     font-weight: 700;
     margin-left: 4px;
+
+    transition: color 0.3s ease;
 }
 
-.signup-link a:hover,
-.password-heading a:hover {
+.signup-link a:hover {
+    color: var(--secondary);
     text-decoration: underline;
 }
 
 
-/* FOOTER */
+/* =========================================
+   FORM FOOTER
+========================================= */
 
 .form-footer {
     max-width: 410px;
@@ -638,16 +891,45 @@ a {
 }
 
 
-/* MOBILE BRAND */
+/* =========================================
+   MOBILE BRAND
+========================================= */
 
 .mobile-brand {
     display: none;
 }
 
 
-/* ==============================
+/* =========================================
+   ENTRANCE ANIMATION KEYFRAMES
+========================================= */
+
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(25px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* =========================================
    RESPONSIVE DESIGN
-================================ */
+========================================= */
 
 @media (max-width: 900px) {
 
@@ -693,6 +975,8 @@ a {
         max-width: 410px;
 
         margin: 0 auto 55px;
+
+        animation: slideDown 0.8s ease both;
     }
 
     .mobile-brand a {
@@ -720,14 +1004,19 @@ a {
 
 }
 
+
+/* =========================================
+   REDUCED MOTION ACCESSIBILITY
+========================================= */
+
 @media (prefers-reduced-motion: reduce) {
 
     *,
     *::before,
     *::after {
+        animation: none !important;
+        transition: none !important;
         scroll-behavior: auto !important;
-        transition-duration: 0.01ms !important;
-        animation-duration: 0.01ms !important;
     }
 
 }
