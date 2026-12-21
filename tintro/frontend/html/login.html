@@ -1,82 +1,251 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Animated Login Page</title>
+
+    <meta name="description"
+        content="Sign in to Tintro and explore your creativity.">
+
+    <title>Login | Tintro</title>
+
     <link rel="stylesheet" href="../css/login.css">
+
+    <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
 
 <body>
-    <section>
-        <div class="leaves">
-            <div class="set">
-                <div><img src="../assests/login page element/leaf_01.png" alt="" title="Decorative leaf"></div>
-                <div><img src="../assests/login page element/leaf_02.png" alt="" title="Decorative leaf"></div>
-                <div><img src="../assests/login page element/leaf_03.png" alt="" title="Decorative leaf"></div>
-                <div><img src="../assests/login page element/leaf_04.png" alt="" title="Decorative leaf"></div>
-                <div><img src="../assests/login page element/leaf_01.png" alt="" title="Decorative leaf"></div>
-                <div><img src="../assests/login page element/leaf_02.png" alt="" title="Decorative leaf"></div>
-                <div><img src="../assests/login page element/leaf_03.png" alt="" title="Decorative leaf"></div>
-                <div><img src="../assests/login page element/leaf_04.png" alt="" title="Decorative leaf"></div>
-            </div>
-        </div>
-        <img src="../assests/login page element/bg.jpg" class="bg" alt="Scenic forest background" title="Forest background">
-        <img src="../assests/login page element/girl.png" class="girl" alt="Girl walking in the forest" title="Girl">
-        <img src="../assests/login page element/trees.png" class="trees" alt="Forest trees" title="Trees">
-        <div class="login">
-            <h2>Sign In</h2>
-            <form id="signupForm" action="#" onsubmit="return validateForm()">
-                <!-- Form fields -->
-                <div class="inputBox">
-                    <input type="text" placeholder="Username" required >
-                    <div class="inputBox">
-                        <input type="password" placeholder="Password" required >
-                        <div class="inputBox">
-                            <input type="submit" value="Login" id="btn">
-                        </div>
-                        <div class="group">
-                            <a href="#">Don't have an Account?</a>
-                            <a href="Signup.html">Signup</a>
-                        </div>
+
+    <main class="auth-container">
+
+        <!-- LEFT CREATIVE PANEL -->
+
+        <section class="visual-panel">
+
+            <a href="../index.html" class="brand">
+                <span class="brand-icon">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                </span>
+                Tintro
+            </a>
+
+            <div class="visual-content">
+
+                <span class="eyebrow">YOUR CREATIVE SPACE</span>
+
+                <h1>
+                    Ideas deserve
+                    <span>to be seen.</span>
+                </h1>
+
+                <p>
+                    Discover inspiration, create something unique
+                    and share your creativity with the world.
+                </p>
+
+                <!-- Decorative artwork -->
+
+                <div class="artwork">
+
+                    <div class="art-card art-card-one">
+                        <span>CREATE</span>
+                        <h2>Think.<br>Design.<br>Inspire.</h2>
+                        <i class="fa-solid fa-star"></i>
                     </div>
-            </form>
-    </section>
 
-    <script>
-        function welcomeMessage() {
-            alert("Welcome! Thanks for signing up.");
-        }
+                    <div class="art-card art-card-two">
+                        <i class="fa-solid fa-palette"></i>
+                        <span>YOUR IDEAS</span>
+                    </div>
 
-        function validateForm() {
-            var username = document.getElementById("username").value;
-            var email = document.getElementById("email").value;
-            var password = document.getElementById("password").value;
-            var confirmPassword = document.getElementById("confirmPassword").value;
+                    <div class="art-circle circle-one"></div>
+                    <div class="art-circle circle-two"></div>
 
-            if (username === "" || email === "" || password === "" || confirmPassword === "") {
-                alert("All fields are required.");
-                return false;
-            }
+                </div>
 
-            if (password !== confirmPassword) {
-                alert("Passwords do not match.");
-                return false;
-            }
+            </div>
 
-            return confirm("Are you sure you want to submit this form?");
-        }
+            <div class="visual-footer">
+                <p>Discover. Create. Inspire.</p>
+                <span>© 2026 Tintro</span>
+            </div>
 
-        document.getElementById("signupForm").addEventListener("submit", function(event) {
-            // Form submission will only occur if validation passes
-            if (!validateForm()) {
-                event.preventDefault(); // Prevent default form submission if validation fails
-            } else {
-                welcomeMessage();
-            }
-        });
-    </script>
+        </section>
+
+
+        <!-- RIGHT LOGIN PANEL -->
+
+        <section class="form-panel">
+
+            <div class="mobile-brand">
+                <a href="../index.html">Tintro.</a>
+            </div>
+
+            <div class="login-wrapper">
+
+                <div class="form-heading">
+
+                    <span class="welcome-tag">
+                        WELCOME BACK
+                    </span>
+
+                    <h2>Sign in to Tintro</h2>
+
+                    <p>
+                        Pick up where your creativity left off.
+                    </p>
+
+                </div>
+
+
+                <!-- LOGIN FORM -->
+
+                <form id="loginForm" novalidate>
+
+                    <div class="input-group">
+
+                        <label for="email">Email address</label>
+
+                        <div class="input-field">
+
+                            <i class="fa-regular fa-envelope"></i>
+
+                            <input
+                                type="email"
+                                id="email"
+                                name="email"
+                                placeholder="Enter your email"
+                                autocomplete="email"
+                                required
+                            >
+
+                        </div>
+
+                        <small class="error-message"
+                               id="emailError"></small>
+
+                    </div>
+
+
+                    <div class="input-group">
+
+                        <div class="password-heading">
+
+                            <label for="password">Password</label>
+
+                            <a href="forgot-password.html">
+                                Forgot password?
+                            </a>
+
+                        </div>
+
+                        <div class="input-field">
+
+                            <i class="fa-solid fa-lock"></i>
+
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                placeholder="Enter your password"
+                                autocomplete="current-password"
+                                required
+                            >
+
+                            <button
+                                type="button"
+                                class="toggle-password"
+                                id="togglePassword"
+                                aria-label="Show password"
+                            >
+                                <i class="fa-regular fa-eye"></i>
+                            </button>
+
+                        </div>
+
+                        <small class="error-message"
+                               id="passwordError"></small>
+
+                    </div>
+
+
+                    <!-- REMEMBER ME -->
+
+                    <div class="form-options">
+
+                        <label class="remember">
+                            <input type="checkbox" id="remember">
+                            <span>Remember me</span>
+                        </label>
+
+                    </div>
+
+
+                    <!-- SUBMIT -->
+
+                    <button type="submit" class="login-btn">
+
+                        Sign In
+
+                        <i class="fa-solid fa-arrow-right"></i>
+
+                    </button>
+
+                    <p class="form-message"
+                       id="formMessage"
+                       role="status"
+                       aria-live="polite"></p>
+
+
+                    <!-- DIVIDER -->
+
+                    <div class="divider">
+                        <span>OR CONTINUE WITH</span>
+                    </div>
+
+
+                    <!-- GOOGLE LOGIN -->
+
+                    <button
+                        type="button"
+                        class="google-btn"
+                        id="googleLogin"
+                    >
+                        <i class="fa-brands fa-google"></i>
+                        Continue with Google
+                    </button>
+
+
+                    <!-- SIGNUP -->
+
+                    <div class="signup-link">
+
+                        Don't have an account?
+
+                        <a href="signup.html">Create account</a>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+
+            <div class="form-footer">
+                By continuing, you agree to Tintro's
+                <a href="#">Terms</a> and
+                <a href="#">Privacy Policy</a>.
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <script src="../js/login.js" defer></script>
+
 </body>
-
 </html>
