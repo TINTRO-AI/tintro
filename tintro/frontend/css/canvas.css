@@ -1,463 +1,1516 @@
-/* ─────────────────────────────────────────
-   CSS Variables & Reset
-───────────────────────────────────────── */
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ==========================================
+   TINTRO DESIGN EDITOR
+   Complete stylesheet
+========================================== */
+
+
+/* ==========================================
+   1. RESET & VARIABLES
+========================================== */
+
+*,
+*::before,
+*::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
 
 :root {
-  --purple:    #6C5CE7;
-  --purple-lt: #a78bfa;
-  --purple-bg: #EEF0FF;
-  --gray-bg:   #F0F1F6;
-  --sidebar-bg:#F8F8FC;
-  --white:     #FFFFFF;
-  --text-dark: #1a1a2e;
-  --text-mid:  #6b7280;
-  --border:    #e5e7eb;
-  --radius-sm: 8px;
-  --radius-md: 14px;
-  --radius-lg: 20px;
-  --font-main: 'DM Sans', sans-serif;
-  --font-logo: 'Sora', sans-serif;
-  --shadow-sm: 0 2px 8px rgba(108,92,231,0.08);
-  --shadow-md: 0 6px 24px rgba(108,92,231,0.14);
+
+    --purple: #7658e8;
+    --purple-dark: #6345d4;
+    --purple-light: #a78bfa;
+    --purple-bg: #f0ecff;
+
+    --blue: #648cff;
+    --blue-bg: #edf3ff;
+
+    --orange: #f5a34c;
+    --orange-bg: #fff3e5;
+
+    --dark: #25263b;
+    --text: #4b5065;
+    --muted: #969bad;
+
+    --white: #ffffff;
+    --page-bg: #f5f6fb;
+    --panel-bg: #fbfbfe;
+
+    --border: #e9eaf1;
+
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 18px;
+
+    --font-main: "DM Sans", sans-serif;
+    --font-heading: "Sora", sans-serif;
+
+    --shadow-sm: 0 3px 12px rgba(35, 30, 80, 0.05);
+    --shadow-md: 0 10px 30px rgba(35, 30, 80, 0.08);
+    --shadow-lg: 0 20px 55px rgba(35, 30, 80, 0.12);
+
 }
+
+
+html {
+    scroll-behavior: smooth;
+}
+
 
 body {
-  font-family: var(--font-main);
-  background: #E8E9F0;
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+    min-height: 100vh;
+    font-family: var(--font-main);
+    color: var(--dark);
+    background: var(--page-bg);
+    overflow-x: hidden;
 }
 
-/* ─────────────────────────────────────────
-   App Wrapper (the "window" frame)
-───────────────────────────────────────── */
+
+button,
+input,
+select {
+    font: inherit;
+}
+
+
+button {
+    cursor: pointer;
+}
+
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+
+/* ==========================================
+   2. APP WRAPPER
+========================================== */
+
 .app-wrapper {
-  width: 1080px;
-  max-width: 98vw;
-  background: var(--white);
-  border-radius: 22px;
-  box-shadow: 0 20px 60px rgba(30, 20, 80, 0.18);
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  min-height: 620px;
+    width: 100%;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--white);
 }
 
-/* ─────────────────────────────────────────
-   Top Bar
-───────────────────────────────────────── */
+
+/* ==========================================
+   3. TOPBAR
+========================================== */
+
 .topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 14px 28px;
-  background: var(--white);
-  border-bottom: 1px solid var(--border);
+    height: 70px;
+    padding: 0 28px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+
+    gap: 20px;
+    z-index: 20;
 }
+
+
+/* LEFT */
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+}
+
 
 .logo {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
 }
+
+
+.logo-icon {
+    width: 37px;
+    height: 37px;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 11px;
+
+    color: white;
+    font-size: 17px;
+
+    background: linear-gradient(
+        135deg,
+        #8e6bfa,
+        #5e77ef
+    );
+
+    box-shadow: 0 5px 14px rgba(118, 88, 232, 0.25);
+}
+
 
 .logo-text {
-  font-family: var(--font-logo);
-  font-size: 20px;
-  font-weight: 700;
-  background: linear-gradient(135deg, #a855f7, #6366f1);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+    font-family: var(--font-heading);
+    font-size: 22px;
+    font-weight: 800;
+
+    background: linear-gradient(
+        120deg,
+        #8c65ed,
+        #5f78ef
+    );
+
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
 }
+
+
+.topbar-divider {
+    height: 28px;
+    width: 1px;
+    background: var(--border);
+}
+
+
+.document-name {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+
+.document-name i {
+    font-size: 11px;
+    color: var(--muted);
+    cursor: pointer;
+}
+
+
+/* CENTER NAV */
 
 .top-nav {
-  display: flex;
-  gap: 32px;
+    display: flex;
+    align-items: center;
+    gap: 28px;
 }
+
 
 .top-nav a {
-  text-decoration: none;
-  color: var(--text-mid);
-  font-size: 15px;
-  font-weight: 500;
-  transition: color 0.2s;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    transition: 0.2s;
 }
 
-.top-nav a:hover { color: var(--purple); }
 
-/* ─────────────────────────────────────────
-   Toolbar
-───────────────────────────────────────── */
+.top-nav a:hover {
+    color: var(--purple);
+}
+
+
+/* RIGHT */
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+
+.save-status {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+
+    color: #38a37d;
+    font-size: 11px;
+    font-weight: 600;
+
+    margin-right: 8px;
+}
+
+
+.save-status i {
+    font-size: 12px;
+}
+
+
+.share-btn,
+.download-btn {
+    height: 38px;
+    padding: 0 15px;
+
+    border: none;
+    border-radius: 9px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    font-size: 12px;
+    font-weight: 700;
+
+    transition: 0.25s;
+}
+
+
+.share-btn {
+    color: var(--purple);
+    background: var(--purple-bg);
+}
+
+
+.share-btn:hover {
+    background: #e7dfff;
+    transform: translateY(-2px);
+}
+
+
+.download-btn {
+    color: white;
+
+    background: linear-gradient(
+        110deg,
+        #8161eb,
+        #6379ef
+    );
+
+    box-shadow: 0 5px 15px rgba(118, 88, 232, 0.2);
+}
+
+
+.download-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(118, 88, 232, 0.3);
+}
+
+
+.download-btn:disabled {
+    opacity: 0.7;
+    cursor: wait;
+}
+
+
+/* ==========================================
+   4. TOOLBAR
+========================================== */
+
 .toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 18px;
-  background: var(--white);
-  border-bottom: 1px solid var(--border);
-  gap: 10px;
+    min-height: 64px;
+    padding: 10px 22px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 15px;
+
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+
+    z-index: 10;
 }
+
 
 .toolbar-left,
-.toolbar-right {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+.toolbar-right,
+.toolbar-group {
+    display: flex;
+    align-items: center;
+    gap: 7px;
 }
+
+
+.toolbar-divider {
+    height: 27px;
+    width: 1px;
+    background: var(--border);
+    margin: 0 7px;
+}
+
+
+/* TOOL BUTTON */
 
 .tool-btn {
-  background: var(--gray-bg);
-  border: none;
-  border-radius: var(--radius-sm);
-  width: 36px;
-  height: 36px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  color: var(--text-dark);
-  font-size: 14px;
-  transition: background 0.18s, color 0.18s;
+    width: 36px;
+    height: 36px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid transparent;
+    border-radius: 8px;
+
+    color: var(--text);
+    background: transparent;
+
+    font-size: 13px;
+
+    transition: 0.2s;
 }
+
 
 .tool-btn:hover {
-  background: var(--purple-bg);
-  color: var(--purple);
+    color: var(--purple);
+    background: var(--purple-bg);
+    border-color: #e5ddff;
 }
 
-/* Select Wrap */
-.select-wrap {
-  position: relative;
-  display: flex;
-  align-items: center;
+
+.tool-btn:active {
+    transform: scale(0.94);
 }
+
+
+/* FONT SELECT */
 
 .font-select,
 .size-select {
-  appearance: none;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 6px 28px 6px 10px;
-  font-family: var(--font-main);
-  font-size: 14px;
-  font-weight: 500;
-  background: var(--gray-bg);
-  color: var(--text-dark);
-  cursor: pointer;
-  outline: none;
-  transition: border-color 0.18s;
+    height: 36px;
+
+    border: 1px solid var(--border);
+    border-radius: 8px;
+
+    outline: none;
+
+    color: var(--text);
+    background: #fafaff;
+
+    font-size: 12px;
+    font-weight: 600;
+
+    padding: 0 10px;
+    cursor: pointer;
 }
 
-.font-select { min-width: 80px; }
-.size-select { min-width: 60px; }
+
+.font-select {
+    width: 112px;
+}
+
+
+.size-select {
+    width: 65px;
+}
+
 
 .font-select:focus,
-.size-select:focus { border-color: var(--purple); }
-
-.sel-arrow {
-  position: absolute;
-  right: 8px;
-  font-size: 10px;
-  color: var(--text-mid);
-  pointer-events: none;
+.size-select:focus {
+    border-color: var(--purple);
 }
 
-/* Color Dot Button */
-.color-btn {
-  background: var(--gray-bg);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  width: 36px;
-  height: 36px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
+
+/* COLOR PICKER */
+
+.color-control {
+    position: relative;
+
+    width: 36px;
+    height: 36px;
+
+    display: grid;
+    place-items: center;
+
+    border: 1px solid var(--border);
+    border-radius: 8px;
+
+    color: var(--purple);
+    background: #fafaff;
+
+    cursor: pointer;
+    overflow: hidden;
 }
 
-.color-dot {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: conic-gradient(#6C5CE7, #00cec9, #fdcb6e, #e84393, #6C5CE7);
+
+.color-control input {
+    position: absolute;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    opacity: 0;
+    cursor: pointer;
 }
 
-/* Format Buttons */
-.fmt-btn {
-  font-size: 15px;
-  font-weight: 700;
-}
 
-.italic-b em {
-  font-style: italic;
-  font-family: Georgia, serif;
-  font-size: 15px;
-}
+/* ==========================================
+   5. MAIN EDITOR LAYOUT
+========================================== */
 
-/* Effects Button */
-.effects-btn {
-  width: auto !important;
-  padding: 0 14px;
-  font-size: 14px;
-  font-weight: 500;
-}
-
-/* Download Button */
-.download-btn {
-  background: var(--purple);
-  color: var(--white);
-  border: none;
-  border-radius: var(--radius-sm);
-  padding: 8px 20px;
-  font-family: var(--font-main);
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  transition: background 0.2s, box-shadow 0.2s;
-  box-shadow: 0 4px 14px rgba(108,92,231,0.28);
-}
-
-.download-btn:hover {
-  background: #5b4bd4;
-  box-shadow: 0 6px 20px rgba(108,92,231,0.38);
-}
-
-/* ─────────────────────────────────────────
-   Main Layout (sidebar + canvas + panel)
-───────────────────────────────────────── */
 .main-layout {
-  display: flex;
-  flex: 1;
-  min-height: 0;
+    flex: 1;
+    min-height: calc(100vh - 134px);
+
+    display: grid;
+
+    grid-template-columns:
+        82px
+        245px
+        minmax(300px, 1fr)
+        230px;
+
+    overflow: hidden;
 }
 
-/* ─────────────────────────────────────────
-   Left Sidebar
-───────────────────────────────────────── */
+
+/* ==========================================
+   6. LEFT SIDEBAR
+========================================== */
+
 .left-sidebar {
-  width: 60px;
-  background: var(--white);
-  border-right: 1px solid var(--border);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 14px 0;
-  gap: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    gap: 12px;
+
+    padding: 20px 8px;
+
+    background: var(--white);
+    border-right: 1px solid var(--border);
 }
+
 
 .side-btn {
-  width: 40px;
-  height: 40px;
-  border: none;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  color: var(--text-mid);
-  font-size: 16px;
-  transition: background 0.18s, color 0.18s;
+    width: 64px;
+    min-height: 61px;
+
+    border: none;
+    border-radius: 12px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 7px;
+
+    background: transparent;
+    color: var(--muted);
+
+    font-size: 10px;
+    font-weight: 600;
+
+    transition: 0.25s;
 }
+
+
+.side-btn i {
+    font-size: 19px;
+}
+
 
 .side-btn:hover,
 .side-btn.active {
-  background: var(--purple-bg);
-  color: var(--purple);
+    color: var(--purple);
+    background: var(--purple-bg);
 }
 
-.side-spacer { flex: 1; }
 
-.add-btn {
-  border: 2px solid var(--border);
-  border-radius: 50%;
-  color: var(--text-mid);
+.sidebar-spacer {
+    flex: 1;
 }
 
-.add-btn:hover {
-  border-color: var(--purple);
-  color: var(--purple);
-  background: var(--purple-bg);
+
+.settings-btn {
+    margin-top: auto;
 }
 
-/* CANVAS AREA */
+
+/* ==========================================
+   7. ASSET PANEL
+========================================== */
+
+.asset-panel {
+    display: flex;
+    flex-direction: column;
+
+    padding: 25px 18px;
+
+    background: var(--panel-bg);
+    border-right: 1px solid var(--border);
+
+    overflow-y: auto;
+}
+
+
+.panel-heading h2 {
+    font-family: var(--font-heading);
+    font-size: 18px;
+    font-weight: 700;
+}
+
+
+.panel-heading p {
+    margin-top: 6px;
+
+    color: var(--muted);
+    font-size: 12px;
+}
+
+
+/* SEARCH */
+
+.panel-search {
+    height: 42px;
+
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 0 12px;
+    margin: 24px 0 28px;
+
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+
+    color: var(--muted);
+}
+
+
+.panel-search i {
+    font-size: 12px;
+}
+
+
+.panel-search input {
+    width: 100%;
+
+    border: none;
+    outline: none;
+
+    color: var(--dark);
+    background: transparent;
+
+    font-size: 12px;
+}
+
+
+.panel-search input::placeholder {
+    color: #adb0bd;
+}
+
+
+/* PANEL SECTIONS */
+
+.panel-section {
+    margin-bottom: 30px;
+}
+
+
+.panel-section h3 {
+    margin-bottom: 15px;
+
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--dark);
+}
+
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+
+.section-heading i {
+    color: var(--orange);
+    font-size: 14px;
+}
+
+
+/* QUICK ACTIONS */
+
+.quick-action {
+    width: 100%;
+    min-height: 65px;
+
+    display: flex;
+    align-items: center;
+    gap: 11px;
+
+    padding: 9px;
+
+    margin-bottom: 9px;
+
+    border: 1px solid var(--border);
+    border-radius: 11px;
+
+    background: white;
+    text-align: left;
+
+    transition: 0.25s;
+}
+
+
+.quick-action:hover {
+    transform: translateX(4px);
+    border-color: #d9d0ff;
+    box-shadow: var(--shadow-sm);
+}
+
+
+.action-icon {
+    width: 39px;
+    height: 39px;
+
+    flex-shrink: 0;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 10px;
+    font-size: 15px;
+}
+
+
+.action-icon.purple {
+    color: var(--purple);
+    background: var(--purple-bg);
+}
+
+
+.action-icon.blue {
+    color: #5386ec;
+    background: var(--blue-bg);
+}
+
+
+.action-icon.orange {
+    color: #e99a3e;
+    background: var(--orange-bg);
+}
+
+
+.quick-action strong {
+    display: block;
+
+    color: var(--dark);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+
+.quick-action small {
+    display: block;
+
+    margin-top: 4px;
+
+    color: var(--muted);
+    font-size: 10px;
+}
+
+
+.action-plus {
+    margin-left: auto;
+    color: #b4b5c2;
+    font-size: 11px;
+}
+
+
+/* TIP CARD */
+
+.tip-card {
+    padding: 16px;
+
+    border-radius: 13px;
+
+    background: linear-gradient(
+        135deg,
+        #f0ecff,
+        #edf2ff
+    );
+}
+
+
+.tip-icon {
+    width: 34px;
+    height: 34px;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 9px;
+
+    color: var(--purple);
+    background: white;
+
+    margin-bottom: 12px;
+}
+
+
+.tip-card strong {
+    font-size: 12px;
+}
+
+
+.tip-card p {
+    margin-top: 7px;
+
+    color: #777a91;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+
+/* PANEL BOTTOM */
+
+.panel-bottom {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    margin-top: auto;
+    padding-top: 20px;
+
+    border-top: 1px solid var(--border);
+
+    color: var(--muted);
+    font-size: 11px;
+}
+
+
+/* ==========================================
+   8. CANVAS WORKSPACE
+========================================== */
 
 .canvas-area {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 30px;
-  background: #f4f6fb;
-  flex: 1;
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    padding: 28px 30px 20px;
+
+    background:
+        radial-gradient(
+            circle at 10% 10%,
+            rgba(138, 111, 242, 0.06),
+            transparent 30%
+        ),
+        #f5f6fb;
+
+    overflow: auto;
 }
 
-/* Wrapper */
-.canvas-wrapper {
-  width: 100%;
-  max-width: 900px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+
+/* WORKSPACE HEADING */
+
+.workspace-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    margin-bottom: 25px;
 }
 
-/* Canvas */
+
+.workspace-label {
+    color: var(--purple);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+}
+
+
+.workspace-heading h2 {
+    margin-top: 6px;
+
+    font-family: var(--font-heading);
+    font-size: 18px;
+    font-weight: 700;
+}
+
+
+.design-size {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+
+    padding: 8px 12px;
+
+    border: 1px solid var(--border);
+    border-radius: 8px;
+
+    color: var(--muted);
+    background: white;
+
+    font-size: 10px;
+    font-weight: 600;
+}
+
+
+/* CANVAS STAGE */
+
+.canvas-stage {
+    flex: 1;
+    min-height: 0;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 15px 0 25px;
+}
+
+
+/* THE ACTUAL CANVAS */
+
 .canvas {
-  width: 100%;
-  height: 500px;
-  background: #fff;
-  border-radius: 20px;
-  box-shadow: 0 20px 50px rgba(0,0,0,0.08);
-  padding: 30px;
-  outline: none;
-  position: relative;
+    position: relative;
+
+    width: 800px;
+    max-width: 100%;
+    height: 560px;
+    min-height: 400px;
+
+    padding: 35px;
+
+    overflow: auto;
+
+    background-color: white;
+
+    border: 1px solid #e9eaf2;
+    border-radius: 4px;
+
+    box-shadow: var(--shadow-lg);
+
+    outline: none;
+
+    transform-origin: center center;
+    transition:
+        box-shadow 0.25s ease,
+        border-color 0.25s ease,
+        transform 0.2s ease;
+
+    line-height: 1.5;
+    overflow-wrap: break-word;
 }
 
-/* Focus */
+
 .canvas:focus {
-  box-shadow: 0 25px 60px rgba(108,92,231,0.2);
-  border: 1px solid #6c5ce7;
+    border-color: #c5b6ff;
+    box-shadow: 0 15px 45px rgba(108, 92, 231, 0.14);
 }
 
-/* Placeholder */
-.placeholder {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  color: #aaa;
-  font-size: 18px;
+
+.canvas:empty::before {
+    content: "Start designing here...";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+
+    transform: translate(-50%, -50%);
+
+    color: #b7b8c4;
+    font-size: 17px;
+
+    pointer-events: none;
 }
 
-/* Bottom bar */
+
+.canvas .placeholder {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+
+    transform: translate(-50%, -50%);
+
+    color: #b7b8c4;
+    font-size: 17px;
+
+    pointer-events: none;
+}
+
+
+/* CANVAS CONTENT */
+
+.canvas h1,
+.canvas h2,
+.canvas h3,
+.canvas p {
+    margin-bottom: 12px;
+}
+
+
+.canvas img {
+    display: block;
+
+    max-width: 100%;
+    max-height: 450px;
+
+    height: auto;
+
+    object-fit: contain;
+
+    margin: 12px 0;
+}
+
+
+/* GRID */
+
+.canvas.show-grid {
+    background-image:
+        linear-gradient(
+            rgba(118, 88, 232, 0.12) 1px,
+            transparent 1px
+        ),
+        linear-gradient(
+            90deg,
+            rgba(118, 88, 232, 0.12) 1px,
+            transparent 1px
+        );
+
+    background-size: 20px 20px;
+}
+
+
+/* ==========================================
+   9. BOTTOM CANVAS BAR
+========================================== */
+
 .canvas-bottom-bar {
-  width: 90%;
-  max-width: 700px;
-  margin-top: 16px;
+    width: 100%;
+    max-width: 600px;
+    min-height: 59px;
 
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
 
-  padding: 10px 14px;
+    padding: 8px 12px;
 
-  background: rgba(255, 255, 255, 0.7);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+    margin: 0 auto;
 
-  border: 1px solid rgba(0,0,0,0.05);
-  border-radius: 16px;
+    background: rgba(255, 255, 255, 0.94);
 
-  box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    border: 1px solid rgba(225, 225, 238, 0.9);
+    border-radius: 13px;
 
-  transition: all 0.3s ease;
+    box-shadow: var(--shadow-md);
+
+    -webkit-backdrop-filter: blur(15px);
+    backdrop-filter: blur(15px);
 }
 
-/* Hover lift effect */
-.canvas-bottom-bar:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 14px 40px rgba(0,0,0,0.12);
+
+.bottom-tools,
+.bottom-adds {
+    display: flex;
+    align-items: center;
+    gap: 8px;
 }
+
 
 .bottom-btn,
 .bottom-add {
-  width: 40px;
-  height: 40px;
+    width: 37px;
+    height: 37px;
 
-  border-radius: 10px;
-  border: none;
+    display: grid;
+    place-items: center;
 
-  background: #f3f4f8;
-  color: #555;
+    border: none;
+    border-radius: 9px;
 
-  display: flex;
-  align-items: center;
-  justify-content: center;
+    background: #f4f3fa;
+    color: var(--text);
 
-  cursor: pointer;
+    font-size: 13px;
 
-  transition: all 0.25s ease;
+    transition: 0.2s;
 }
 
-/* Hover glow */
+
 .bottom-btn:hover,
-.bottom-add:hover {
-  background: linear-gradient(135deg, #a855f7, #6366f1);
-  color: #fff;
-  transform: translateY(-2px) scale(1.05);
-  box-shadow: 0 8px 20px rgba(108,92,231,0.3);
+.bottom-add:hover,
+.bottom-btn.active {
+    color: white;
+
+    background: linear-gradient(
+        135deg,
+        #8e6bfa,
+        #6478ed
+    );
+
+    box-shadow: 0 5px 13px rgba(118, 88, 232, 0.2);
+
+    transform: translateY(-2px);
 }
 
-.bottom-tools {
-  display: flex;
-  gap: 8px;
+
+#zoomLevel {
+    min-width: 43px;
+
+    color: var(--text);
+    text-align: center;
+
+    font-size: 11px;
+    font-weight: 700;
 }
 
-.bottom-adds {
-  display: flex;
-  gap: 10px;
-}
-/* ─────────────────────────────────────────
-   Right Sidebar (Panel)
-───────────────────────────────────────── */
+
+/* ==========================================
+   10. RIGHT PROPERTIES PANEL
+========================================== */
+
 .right-sidebar {
-  width: 170px;
-  background: var(--sidebar-bg);
-  border-left: 1px solid var(--border);
-  display: flex;
-  flex-direction: column;
-  padding: 16px 10px;
-  gap: 4px;
+    display: flex;
+    flex-direction: column;
+
+    padding: 23px 17px;
+
+    background: var(--white);
+    border-left: 1px solid var(--border);
+
+    overflow-y: auto;
 }
 
-.panel-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: var(--radius-sm);
-  text-decoration: none;
-  color: var(--text-mid);
-  font-size: 14px;
-  font-weight: 500;
-  transition: background 0.18s, color 0.18s;
+
+.properties-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding-bottom: 19px;
+
+    border-bottom: 1px solid var(--border);
 }
 
-.panel-item i {
-  font-size: 15px;
-  width: 18px;
-  text-align: center;
+
+.properties-heading h3 {
+    font-family: var(--font-heading);
+    font-size: 15px;
 }
 
-.panel-item:hover {
-  background: var(--purple-bg);
-  color: var(--purple);
+
+.properties-heading button {
+    width: 30px;
+    height: 30px;
+
+    border: none;
+    border-radius: 7px;
+
+    color: var(--muted);
+    background: transparent;
 }
 
-.panel-item.active {
-  background: var(--purple-bg);
-  color: var(--purple);
-  font-weight: 600;
+
+.properties-heading button:hover {
+    color: var(--purple);
+    background: var(--purple-bg);
 }
 
-/* ─────────────────────────────────────────
-   Responsive
-───────────────────────────────────────── */
-@media (max-width: 800px) {
-  .app-wrapper { border-radius: 0; min-height: 100vh; }
-  .canvas-card { min-width: 0; padding: 28px 18px; }
-  .card-title { font-size: 22px; }
-  .right-sidebar { width: 130px; }
-  .top-nav { gap: 16px; }
+
+/* PROPERTY SECTION */
+
+.properties-section {
+    padding: 21px 0;
+    border-bottom: 1px solid var(--border);
 }
 
-@media (max-width: 600px) {
-  .right-sidebar { display: none; }
-  .canvas-area { padding: 14px 8px 0; }
+
+.properties-section h4 {
+    margin-bottom: 16px;
+
+    color: var(--dark);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+
+.property-row {
+    display: flex;
+    justify-content: space-between;
+
+    margin-bottom: 13px;
+
+    font-size: 10px;
+}
+
+
+.property-row span:first-child {
+    color: var(--muted);
+}
+
+
+.property-row span:last-child {
+    color: var(--text);
+    font-weight: 600;
+}
+
+
+/* BACKGROUND COLOR */
+
+.background-color {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    position: relative;
+
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 600;
+
+    cursor: pointer;
+}
+
+
+.background-preview {
+    width: 27px;
+    height: 27px;
+
+    border: 1px solid var(--border);
+    border-radius: 7px;
+
+    background: white;
+}
+
+
+.background-color input {
+    width: 32px;
+    height: 30px;
+
+    margin-left: auto;
+
+    border: none;
+    background: transparent;
+
+    cursor: pointer;
+}
+
+
+/* EMPTY LAYERS */
+
+.empty-layers {
+    min-height: 105px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 10px;
+
+    padding: 15px;
+
+    border: 1px dashed #ded9ef;
+    border-radius: 10px;
+
+    text-align: center;
+}
+
+
+.empty-layers i {
+    color: #b4a5ed;
+    font-size: 23px;
+}
+
+
+.empty-layers p {
+    max-width: 140px;
+
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+
+/* PROPERTIES FOOTER */
+
+.properties-footer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    margin-top: auto;
+    padding-top: 20px;
+
+    color: #a4a0ba;
+    font-size: 10px;
+}
+
+
+.properties-footer i {
+    color: var(--purple-light);
+}
+
+
+/* ==========================================
+   11. ANIMATIONS
+========================================== */
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+.asset-panel,
+.right-sidebar {
+    animation: fadeIn 0.4s ease both;
+}
+
+
+.quick-action,
+.side-btn,
+.tool-btn,
+.bottom-btn {
+    -webkit-tap-highlight-color: transparent;
+}
+
+
+/* ==========================================
+   12. RESPONSIVE DESIGN
+========================================== */
+
+@media (max-width: 1250px) {
+
+    .main-layout {
+        grid-template-columns:
+            72px
+            210px
+            minmax(280px, 1fr)
+            195px;
+    }
+
+    .canvas-area {
+        padding: 25px 20px;
+    }
+
+    .canvas {
+        height: 520px;
+    }
+
+    .top-nav {
+        gap: 17px;
+    }
+
+}
+
+
+@media (max-width: 1000px) {
+
+    .main-layout {
+        grid-template-columns:
+            70px
+            190px
+            minmax(280px, 1fr);
+    }
+
+    .right-sidebar {
+        display: none;
+    }
+
+    .top-nav {
+        display: none;
+    }
+
+    .canvas {
+        height: 500px;
+    }
+
+}
+
+
+@media (max-width: 700px) {
+
+    .topbar {
+        height: auto;
+        min-height: 65px;
+
+        padding: 12px 15px;
+
+        flex-wrap: wrap;
+    }
+
+    .topbar-left {
+        gap: 12px;
+    }
+
+    .document-name {
+        font-size: 11px;
+    }
+
+    .topbar-right {
+        gap: 7px;
+    }
+
+    .save-status,
+    .share-btn {
+        display: none;
+    }
+
+    .download-btn {
+        height: 35px;
+        padding: 0 11px;
+        font-size: 10px;
+    }
+
+    .toolbar {
+        padding: 10px;
+        flex-wrap: wrap;
+    }
+
+    .toolbar-left {
+        width: 100%;
+        flex-wrap: wrap;
+    }
+
+    .toolbar-right {
+        margin-left: auto;
+    }
+
+    .main-layout {
+        min-height: calc(100vh - 160px);
+
+        grid-template-columns: 60px minmax(0, 1fr);
+    }
+
+    .left-sidebar {
+        padding: 15px 4px;
+    }
+
+    .side-btn {
+        width: 50px;
+        min-height: 52px;
+        font-size: 9px;
+    }
+
+    .side-btn i {
+        font-size: 17px;
+    }
+
+    .asset-panel {
+        display: none;
+    }
+
+    .canvas-area {
+        padding: 18px 12px;
+    }
+
+    .workspace-heading {
+        margin-bottom: 18px;
+    }
+
+    .workspace-heading h2 {
+        font-size: 15px;
+    }
+
+    .design-size {
+        font-size: 9px;
+    }
+
+    .canvas {
+        width: 100%;
+        height: 430px;
+        min-height: 350px;
+        padding: 20px;
+    }
+
+    .canvas-bottom-bar {
+        max-width: 100%;
+    }
+
+}
+
+
+@media (max-width: 430px) {
+
+    .logo-text {
+        font-size: 19px;
+    }
+
+    .topbar-divider,
+    .document-name i {
+        display: none;
+    }
+
+    .toolbar-divider {
+        margin: 0 2px;
+    }
+
+    .font-select {
+        width: 95px;
+    }
+
+    .font-select,
+    .size-select {
+        font-size: 11px;
+    }
+
+    .tool-btn {
+        width: 32px;
+        height: 34px;
+    }
+
+    .canvas {
+        height: 380px;
+    }
+
+    .bottom-btn,
+    .bottom-add {
+        width: 33px;
+        height: 33px;
+    }
+
+    .bottom-tools,
+    .bottom-adds {
+        gap: 5px;
+    }
+
+}
+
+
+/* ==========================================
+   13. ACCESSIBILITY
+========================================== */
+
+button:focus-visible,
+a:focus-visible,
+select:focus-visible,
+input:focus-visible {
+    outline: 2px solid var(--purple);
+    outline-offset: 3px;
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+
 }
