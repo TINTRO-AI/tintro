@@ -1,676 +1,299 @@
-
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Create and edit designs with Tintro.">
+  <title>Tintro — Design Studio</title>
 
-    <meta name="description"
-        content="Create beautiful designs with the Tintro design editor.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <title>Tintro | Design Editor</title>
+  <link rel="stylesheet" href="../css/canvas.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
-    <!-- Main CSS -->
-    <link rel="stylesheet" href="../css/canvas.css">
-
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap"
-        rel="stylesheet">
-
-    <!-- Font Awesome -->
-    <link rel="stylesheet"
-        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+  <script src="../js/canvas.js" defer></script>
 </head>
 
 <body>
-
-<div class="app-wrapper">
-
-    <!-- ================= TOP NAVBAR ================= -->
+  <div class="editor-shell">
 
     <header class="topbar">
+      <a class="brand" href="home.html" aria-label="Tintro home">
+        <span class="brand-mark"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
+        <span>Tintro</span>
+      </a>
 
-        <div class="topbar-left">
+      <div class="document-title">
+        <input id="designName" type="text" value="Untitled design" aria-label="Design name">
+        <span id="saveStatus" class="save-status">
+          <i class="fa-solid fa-cloud-check"></i> Saved locally
+        </span>
+      </div>
 
-            <a href="home.html" class="logo">
-
-                <span class="logo-icon">
-                    <i class="fa-solid fa-wand-magic-sparkles"></i>
-                </span>
-
-                <span class="logo-text">Tintro</span>
-
-            </a>
-
-            <span class="topbar-divider"></span>
-
-            <div class="document-name">
-                <span>Untitled Design</span>
-                <i class="fa-solid fa-pen"></i>
-            </div>
-
-        </div>
-
-
-        <nav class="top-nav">
-
-            <a href="home.html">Home</a>
-            <a href="#">Templates</a>
-            <a href="#">My Designs</a>
-
-        </nav>
-
-
-        <div class="topbar-right">
-
-            <span class="save-status">
-                <i class="fa-solid fa-cloud"></i>
-                Saved locally
-            </span>
-
-            <button class="share-btn" type="button"
-                title="Share design">
-                <i class="fa-solid fa-share-nodes"></i>
-                Share
-            </button>
-
-            <button class="download-btn" id="downloadBtn"
-                type="button">
-
-                <i class="fa-solid fa-download"></i>
-                Export PNG
-
-            </button>
-
-        </div>
-
+      <div class="top-actions">
+        <button class="button button-quiet" id="saveBtn" type="button">
+          <i class="fa-regular fa-floppy-disk"></i><span>Save</span>
+        </button>
+        <button class="button button-primary" id="downloadBtn" type="button">
+          <i class="fa-solid fa-download"></i><span>Download</span>
+        </button>
+      </div>
     </header>
 
+    <div class="editor-toolbar" id="textToolbar">
+      <span class="toolbar-label">TEXT</span>
 
-    <!-- ================= EDITOR TOOLBAR ================= -->
+      <select id="fontFamily" aria-label="Font family">
+        <option value="DM Sans">DM Sans</option>
+        <option value="Poppins">Poppins</option>
+        <option value="Arial">Arial</option>
+        <option value="Georgia">Georgia</option>
+        <option value="Playfair Display">Playfair Display</option>
+      </select>
 
-    <section class="toolbar">
+      <select id="fontSize" aria-label="Font size">
+        <option value="16">16</option>
+        <option value="20">20</option>
+        <option value="24">24</option>
+        <option value="32" selected>32</option>
+        <option value="40">40</option>
+        <option value="48">48</option>
+        <option value="64">64</option>
+        <option value="80">80</option>
+      </select>
 
-        <div class="toolbar-left">
+      <label class="color-control" title="Text color">
+        <i class="fa-solid fa-font"></i>
+        <input id="textColor" type="color" value="#25243a" aria-label="Text color">
+      </label>
 
-            <div class="toolbar-group">
+      <span class="toolbar-divider"></span>
 
-                <select id="fontFamily"
-                    class="font-select"
-                    title="Font family">
+      <button class="icon-button" data-format="bold" type="button" title="Bold">
+        <i class="fa-solid fa-bold"></i>
+      </button>
+      <button class="icon-button" data-format="italic" type="button" title="Italic">
+        <i class="fa-solid fa-italic"></i>
+      </button>
+      <button class="icon-button" data-align="left" type="button" title="Align left">
+        <i class="fa-solid fa-align-left"></i>
+      </button>
+      <button class="icon-button" data-align="center" type="button" title="Align center">
+        <i class="fa-solid fa-align-center"></i>
+      </button>
+      <button class="icon-button" data-align="right" type="button" title="Align right">
+        <i class="fa-solid fa-align-right"></i>
+      </button>
 
-                    <option value="Arial">Arial</option>
-                    <option value="Sora">Sora</option>
-                    <option value="DM Sans">DM Sans</option>
-                    <option value="Georgia">Georgia</option>
-                    <option value="Courier New">Courier New</option>
+      <span class="toolbar-hint">Select a text layer to edit its style</span>
+    </div>
 
-                </select>
+    <main class="workspace">
 
-                <select id="fontSize"
-                    class="size-select"
-                    title="Font size">
+      <aside class="tool-rail" aria-label="Add design elements">
+        <button class="rail-tool active" data-panel="templates" type="button">
+          <i class="fa-solid fa-grip"></i><span>Design</span>
+        </button>
+        <button class="rail-tool" data-panel="text" type="button">
+          <i class="fa-solid fa-t"></i><span>Text</span>
+        </button>
+        <button class="rail-tool" data-panel="elements" type="button">
+          <i class="fa-regular fa-shapes"></i><span>Shapes</span>
+        </button>
+        <button class="rail-tool" data-panel="uploads" type="button">
+          <i class="fa-solid fa-arrow-up-from-bracket"></i><span>Uploads</span>
+        </button>
+        <button class="rail-tool" data-panel="background" type="button">
+          <i class="fa-solid fa-fill-drip"></i><span>BG</span>
+        </button>
+      </aside>
 
-                    <option value="16">16</option>
-                    <option value="20">20</option>
-                    <option value="24">24</option>
-                    <option value="32" selected>32</option>
-                    <option value="40">40</option>
-                    <option value="48">48</option>
-                    <option value="64">64</option>
-
-                </select>
-
-            </div>
-
-
-            <span class="toolbar-divider"></span>
-
-
-            <div class="toolbar-group">
-
-                <label class="color-control"
-                    title="Text color">
-
-                    <i class="fa-solid fa-palette"></i>
-
-                    <input type="color"
-                        id="textColor"
-                        aria-label="Text color"
-                        value="#252b42">
-
-                </label>
-
-
-                <button class="tool-btn"
-                    type="button"
-                    data-command="bold"
-                    title="Bold">
-
-                    <b>B</b>
-
-                </button>
-
-
-                <button class="tool-btn"
-                    type="button"
-                    data-command="italic"
-                    title="Italic">
-
-                    <i>I</i>
-
-                </button>
-
-
-                <button class="tool-btn"
-                    type="button"
-                    data-command="underline"
-                    title="Underline">
-
-                    <u>U</u>
-
-                </button>
-
-            </div>
-
-
-            <span class="toolbar-divider"></span>
-
-
-            <div class="toolbar-group">
-
-                <button class="tool-btn"
-                    type="button"
-                    data-command="justifyLeft"
-                    title="Align left">
-
-                    <i class="fa-solid fa-align-left"></i>
-
-                </button>
-
-
-                <button class="tool-btn"
-                    type="button"
-                    data-command="justifyCenter"
-                    title="Align center">
-
-                    <i class="fa-solid fa-align-center"></i>
-
-                </button>
-
-
-                <button class="tool-btn"
-                    type="button"
-                    data-command="justifyRight"
-                    title="Align right">
-
-                    <i class="fa-solid fa-align-right"></i>
-
-                </button>
-
-            </div>
-
+      <aside class="asset-panel" id="assetPanel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">TINTRO STUDIO</p>
+            <h2 id="panelTitle">Your design</h2>
+          </div>
+          <button class="icon-button panel-close" id="closePanelBtn" type="button" title="Close panel">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
         </div>
 
-
-        <div class="toolbar-right">
-
-            <button class="tool-btn"
-                id="undoBtn"
-                type="button"
-                title="Undo">
-
-                <i class="fa-solid fa-rotate-left"></i>
-
-            </button>
-
-
-            <button class="tool-btn"
-                id="redoBtn"
-                type="button"
-                title="Redo">
-
-                <i class="fa-solid fa-rotate-right"></i>
-
-            </button>
-
-
-            <button class="tool-btn save-btn"
-                id="saveBtn"
-                type="button"
-                title="Save design">
-
-                <i class="fa-solid fa-floppy-disk"></i>
-
-            </button>
-
-        </div>
-
-    </section>
-
-
-    <!-- ================= MAIN EDITOR ================= -->
-
-    <main class="main-layout">
-
-
-        <!-- LEFT SIDEBAR -->
-
-        <aside class="left-sidebar">
-
-            <button class="side-btn active"
-                type="button"
-                title="Templates">
-
-                <i class="fa-solid fa-grip"></i>
-                <span>Templates</span>
-
-            </button>
-
-
-            <button class="side-btn"
-                type="button"
-                title="Elements">
-
-                <i class="fa-solid fa-shapes"></i>
-                <span>Elements</span>
-
-            </button>
-
-
-            <button class="side-btn"
-                type="button"
-                title="Text">
-
-                <i class="fa-solid fa-t"></i>
-                <span>Text</span>
-
-            </button>
-
-
-            <button class="side-btn"
-                type="button"
-                title="Uploads">
-
-                <i class="fa-solid fa-cloud-arrow-up"></i>
-                <span>Uploads</span>
-
-            </button>
-
-
-            <button class="side-btn"
-                type="button"
-                title="Background">
-
-                <i class="fa-solid fa-fill-drip"></i>
-                <span>Background</span>
-
-            </button>
-
-
-            <div class="sidebar-spacer"></div>
-
-
-            <button class="side-btn settings-btn"
-                type="button"
-                title="Settings">
-
-                <i class="fa-solid fa-gear"></i>
-                <span>Settings</span>
-
-            </button>
-
-        </aside>
-
-
-        <!-- LEFT CONTENT PANEL -->
-
-        <aside class="asset-panel">
-
-            <div class="panel-heading">
-
-                <h2>Design tools</h2>
-
-                <p>Make something creative.</p>
-
+        <section class="panel-section" data-content="templates">
+          <p class="panel-copy">Start with a blank canvas, then build your design using the tools.</p>
+          <div class="quick-card">
+            <div class="quick-card-art">
+              <span>MAKE IT</span>
+              <strong>YOUR<br>OWN.</strong>
+              <i class="fa-solid fa-sparkles"></i>
             </div>
-
-
-            <div class="panel-search">
-
-                <i class="fa-solid fa-magnifying-glass"></i>
-
-                <input type="text"
-                    placeholder="Search tools...">
-
-            </div>
-
-
-            <div class="panel-section">
-
-                <h3>Quick actions</h3>
-
-
-                <button class="quick-action"
-                    type="button"
-                    id="addTextBtn">
-
-                    <span class="action-icon purple">
-                        <i class="fa-solid fa-t"></i>
-                    </span>
-
-                    <span>
-                        <strong>Add text</strong>
-                        <small>Insert a text element</small>
-                    </span>
-
-                    <i class="fa-solid fa-plus action-plus"></i>
-
-                </button>
-
-
-                <button class="quick-action"
-                    type="button"
-                    id="uploadImageBtn">
-
-                    <span class="action-icon blue">
-                        <i class="fa-solid fa-image"></i>
-                    </span>
-
-                    <span>
-                        <strong>Upload image</strong>
-                        <small>Add your own images</small>
-                    </span>
-
-                    <i class="fa-solid fa-plus action-plus"></i>
-
-                </button>
-
-
-                <button class="quick-action"
-                    type="button"
-                    id="gridBtn">
-
-                    <span class="action-icon orange">
-                        <i class="fa-solid fa-border-all"></i>
-                    </span>
-
-                    <span>
-                        <strong>Toggle grid</strong>
-                        <small>Align your elements</small>
-                    </span>
-
-                    <i class="fa-solid fa-plus action-plus"></i>
-
-                </button>
-
-            </div>
-
-
-            <div class="panel-section">
-
-                <div class="section-heading">
-
-                    <h3>Design tips</h3>
-
-                    <i class="fa-regular fa-lightbulb"></i>
-
-                </div>
-
-                <div class="tip-card">
-
-                    <div class="tip-icon">
-                        <i class="fa-solid fa-wand-magic-sparkles"></i>
-                    </div>
-
-                    <strong>Keep creating!</strong>
-
-                    <p>
-                        Try combining different fonts,
-                        colors and images to make your
-                        design unique.
-                    </p>
-
-                </div>
-
-            </div>
-
-
-            <div class="panel-bottom">
-
-                <i class="fa-solid fa-circle-question"></i>
-                <span>Need help?</span>
-
-            </div>
-
-        </aside>
-
-
-        <!-- CANVAS WORKSPACE -->
-
-        <section class="canvas-area">
-
-            <div class="workspace-heading">
-
-                <div>
-                    <span class="workspace-label">WORKSPACE</span>
-                    <h2>Your creative space</h2>
-                </div>
-
-                <span class="design-size">
-                    <i class="fa-regular fa-file"></i>
-                    Custom design
-                </span>
-
-            </div>
-
-
-            <div class="canvas-stage">
-
-                <div class="canvas"
-                    id="designCanvas"
-                    contenteditable="true"
-                    spellcheck="false"
-                    aria-label="Editable design canvas">
-
-                    <p class="placeholder">
-                        Start designing here...
-                    </p>
-
-                </div>
-
-            </div>
-
-
-            <!-- BOTTOM CANVAS TOOLBAR -->
-
-            <div class="canvas-bottom-bar">
-
-                <div class="bottom-tools">
-
-                    <button class="bottom-btn"
-                        id="addTextBtnBottom"
-                        type="button"
-                        title="Add text">
-
-                        <i class="fa-solid fa-t"></i>
-
-                    </button>
-
-
-                    <button class="bottom-btn"
-                        id="uploadImageBtnBottom"
-                        type="button"
-                        title="Upload image">
-
-                        <i class="fa-solid fa-image"></i>
-
-                    </button>
-
-
-                    <button class="bottom-btn"
-                        id="gridBtnBottom"
-                        type="button"
-                        title="Toggle grid">
-
-                        <i class="fa-solid fa-grip"></i>
-
-                    </button>
-
-
-                    <button class="bottom-btn"
-                        id="clearBtn"
-                        type="button"
-                        title="Clear canvas">
-
-                        <i class="fa-solid fa-trash"></i>
-
-                    </button>
-
-                </div>
-
-
-                <div class="bottom-adds">
-
-                    <button class="bottom-add"
-                        id="zoomOut"
-                        type="button"
-                        title="Zoom out">
-
-                        <i class="fa-solid fa-minus"></i>
-
-                    </button>
-
-
-                    <span id="zoomLevel">100%</span>
-
-
-                    <button class="bottom-add"
-                        id="zoomIn"
-                        type="button"
-                        title="Zoom in">
-
-                        <i class="fa-solid fa-plus"></i>
-
-                    </button>
-
-                </div>
-
-            </div>
-
+            <b>Creative canvas</b>
+            <small>1080 × 700 px</small>
+          </div>
+          <button class="wide-button" id="clearBtn" type="button">
+            <i class="fa-regular fa-trash-can"></i> Clear canvas
+          </button>
         </section>
 
+        <section class="panel-section hidden" data-content="text">
+          <p class="panel-copy">Add a text layer and double-click it to start typing.</p>
+          <button class="add-option" id="addHeadingBtn" type="button">
+            <strong class="sample-heading">Add a heading</strong>
+            <i class="fa-solid fa-plus"></i>
+          </button>
+          <button class="add-option" id="addSubheadingBtn" type="button">
+            <strong class="sample-subheading">Add a subheading</strong>
+            <i class="fa-solid fa-plus"></i>
+          </button>
+          <button class="add-option" id="addBodyBtn" type="button">
+            <span class="sample-body">Add body text</span>
+            <i class="fa-solid fa-plus"></i>
+          </button>
+        </section>
 
-        <!-- RIGHT PROPERTIES PANEL -->
+        <section class="panel-section hidden" data-content="elements">
+          <p class="panel-copy">Add simple shapes to build your layout.</p>
+          <div class="shape-grid">
+            <button class="shape-option" id="addRectBtn" type="button">
+              <span class="shape-preview rect-preview"></span>Rectangle
+            </button>
+            <button class="shape-option" id="addCircleBtn" type="button">
+              <span class="shape-preview circle-preview"></span>Circle
+            </button>
+            <button class="shape-option" id="addLineBtn" type="button">
+              <span class="shape-preview line-preview"></span>Line
+            </button>
+          </div>
+          <label class="field-label" for="shapeColor">New shape color</label>
+          <input class="full-color" id="shapeColor" type="color" value="#8b78f6">
+        </section>
 
-        <aside class="right-sidebar">
+        <section class="panel-section hidden" data-content="uploads">
+          <p class="panel-copy">Upload an image from your device. Images stay in this browser's saved design.</p>
+          <input id="imageInput" type="file" accept="image/*" hidden>
+          <button class="upload-dropzone" id="uploadImageBtn" type="button">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+            <b>Upload an image</b>
+            <small>PNG, JPG, WEBP</small>
+          </button>
+          <div id="uploadNote" class="panel-note">
+            Tip: select an image on the canvas to move and resize it.
+          </div>
+        </section>
 
-            <div class="properties-heading">
+        <section class="panel-section hidden" data-content="background">
+          <p class="panel-copy">Choose a background for your page.</p>
+          <label class="field-label" for="backgroundColor">Canvas background</label>
+          <input class="full-color" id="backgroundColor" type="color" value="#ffffff">
 
-                <h3>Properties</h3>
+          <div class="swatch-row">
+            <button type="button" class="swatch" data-bg="#ffffff" style="--swatch:#ffffff" aria-label="White"></button>
+            <button type="button" class="swatch" data-bg="#f3efff" style="--swatch:#f3efff" aria-label="Lavender"></button>
+            <button type="button" class="swatch" data-bg="#fff2e8" style="--swatch:#fff2e8" aria-label="Peach"></button>
+            <button type="button" class="swatch" data-bg="#e9f7f2" style="--swatch:#e9f7f2" aria-label="Mint"></button>
+            <button type="button" class="swatch" data-bg="#20243a" style="--swatch:#20243a" aria-label="Dark"></button>
+          </div>
 
-                <button type="button"
-                    title="More options">
+          <label class="check-row">
+            <input id="gridToggle" type="checkbox"> Show canvas grid
+          </label>
+        </section>
+      </aside>
 
-                    <i class="fa-solid fa-ellipsis"></i>
+      <section class="stage-area">
+        <div class="stage-topline">
+          <span>PAGE 1 <i class="fa-solid fa-chevron-down"></i></span>
+          <span class="stage-tip">Select an element to edit it</span>
+        </div>
 
-                </button>
-
+        <div class="stage-scroll">
+          <div class="stage-zoom" id="stageZoom">
+            <div class="design-canvas" id="designCanvas" aria-label="Design canvas">
+              <div class="canvas-empty" id="canvasEmpty">
+                <i class="fa-regular fa-images"></i>
+                <strong>Your canvas is ready</strong>
+                <span>Add text, shapes or images to begin.</span>
+                <button type="button" id="emptyAddText">Add your first text</button>
+              </div>
             </div>
+          </div>
+        </div>
 
+        <footer class="stage-footer">
+          <div class="history-actions">
+            <button class="icon-button" id="undoBtn" type="button" title="Undo">
+              <i class="fa-solid fa-rotate-left"></i>
+            </button>
+            <button class="icon-button" id="redoBtn" type="button" title="Redo">
+              <i class="fa-solid fa-rotate-right"></i>
+            </button>
+            <button class="icon-button" id="deleteBtn" type="button" title="Delete selected element">
+              <i class="fa-regular fa-trash-can"></i>
+            </button>
+          </div>
 
-            <div class="properties-section">
+          <div class="zoom-actions">
+            <button class="icon-button" id="zoomOut" type="button" title="Zoom out">
+              <i class="fa-solid fa-minus"></i>
+            </button>
+            <input id="zoomRange" type="range" min="50" max="120" step="10" value="80" aria-label="Zoom">
+            <span id="zoomLevel">80%</span>
+            <button class="icon-button" id="zoomIn" type="button" title="Zoom in">
+              <i class="fa-solid fa-plus"></i>
+            </button>
+          </div>
+        </footer>
+      </section>
 
-                <h4>Page settings</h4>
+      <aside class="properties-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">CUSTOMIZE</p>
+            <h2>Layers</h2>
+          </div>
+        </div>
 
-                <div class="property-row">
-                    <span>Width</span>
-                    <span>800 px</span>
-                </div>
+        <div class="selection-card" id="selectionCard">
+          <i class="fa-solid fa-arrow-pointer"></i>
+          <b>No element selected</b>
+          <span>Click an item on your canvas to edit it.</span>
+        </div>
 
-                <div class="property-row">
-                    <span>Height</span>
-                    <span>560 px</span>
-                </div>
+        <div class="layer-heading">
+          <b>Page layers</b>
+          <span id="layerCount">0</span>
+        </div>
 
-                <div class="property-row">
-                    <span>Orientation</span>
-                    <span>Landscape</span>
-                </div>
+        <div class="layers-list" id="layersList">
+          <p class="empty-layers">Your layers will appear here.</p>
+        </div>
 
-            </div>
+        <div class="layer-actions">
+          <button class="wide-button" id="bringForwardBtn" type="button">
+            <i class="fa-solid fa-arrow-up"></i> Bring forward
+          </button>
+          <button class="wide-button" id="sendBackwardBtn" type="button">
+            <i class="fa-solid fa-arrow-down"></i> Send backward
+          </button>
+        </div>
 
-
-            <div class="properties-section">
-
-                <h4>Background</h4>
-
-                <label class="background-color">
-
-                    <span class="background-preview"></span>
-
-                    <span>Page color</span>
-
-                    <input type="color"
-                        value="#ffffff"
-                        id="backgroundColor">
-
-                </label>
-
-            </div>
-
-
-            <div class="properties-section">
-
-                <h4>Layers</h4>
-
-                <div class="empty-layers">
-
-                    <i class="fa-solid fa-layer-group"></i>
-
-                    <p>
-                        Your design elements
-                        will appear here.
-                    </p>
-
-                </div>
-
-            </div>
-
-
-            <div class="properties-footer">
-
-                <i class="fa-solid fa-wand-magic-sparkles"></i>
-
-                <span>Made with Tintro</span>
-
-            </div>
-
-        </aside>
+        <div class="selected-properties" id="selectedProperties">
+          <label class="field-label" for="elementOpacity">
+            Opacity <span id="opacityValue">100%</span>
+          </label>
+          <input id="elementOpacity" type="range" min="10" max="100" value="100">
+          <label class="check-row">
+            <input id="lockElement" type="checkbox"> Lock selected element
+          </label>
+        </div>
+      </aside>
 
     </main>
 
-</div>
-
-
-<!-- HIDDEN IMAGE INPUT -->
-
-<input type="file"
-    id="imageInput"
-    accept="image/*"
-    hidden>
-
-
-<!-- HTML TO CANVAS EXPORT LIBRARY -->
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-
-
-<!-- EDITOR JAVASCRIPT -->
-
-<script src="../js/canvas.js" defer></script>
-
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
 </body>
 </html>
