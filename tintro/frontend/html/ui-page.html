@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Tintro</title>
+<title>Tintro – Creative Design Platform</title>
+
 <link rel="stylesheet" href="../css/ui-page.css">
 </head>
 
@@ -13,16 +14,20 @@
 
 <div class="navbar">
   <h2 class="logo">TINTRO</h2>
+
   <div class="nav-links">
-    <a href="#">Home</a>
-    <a href="#">Templates</a>
-    <a href="#">Features</a>
-    <a href="#">Contact</a>
+    <a href="#home">Home</a>
+    <a href="#templates">Templates</a>
+    <a href="#features">Features</a>
+    <a href="#contact">Contact</a>
     <button class="signin">Sign In</button>
   </div>
 </div>
 
-<section class="hero">
+
+<!-- HERO -->
+
+<section class="hero" id="home">
 
 <div class="bg-blur blur1"></div>
 <div class="bg-blur blur2"></div>
@@ -31,7 +36,7 @@
 
     <div class="hero-image">
         <div class="image-glow"></div>
-        <img src="../assests/images/girl.png" alt="hero">
+        <img src="../assests/images/girl.png" alt="Creative designer">
     </div>
 
     <div class="hero-content">
@@ -54,32 +59,35 @@
 
 </section>
 
+
 <!-- WHY SECTION -->
 
-<section class="why">
-  <h2>Why Choose Printfolio?</h2>
+<section class="why" id="features">
+
+  <h2>Why Choose Tintro?</h2>
 
   <div class="blocks">
+
     <div class="block">
-        <img src="../assests/icons/Hand Drag.svg" alt="Drag and drop icon" loading="lazy" class="icon">
+      <img src="../assests/icons/Hand Drag.svg" alt="Drag and drop" loading="lazy" class="icon">
       <h3>Drag & Drop</h3>
       <p>Easy customization</p>
     </div>
 
     <div class="block">
-<img src="../assests/icons/Launchpad.svg" alt="Fast hosting" loading="lazy" class="icon">
+      <img src="../assests/icons/Launchpad.svg" alt="Fast performance" loading="lazy" class="icon">
       <h3>Fast Hosting</h3>
       <p>Lightning speed</p>
     </div>
 
     <div class="block">
-        <img src="../assests/icons/Secure.svg" alt="A blue shield with a secure padlock symbol" loading="lazy" class="icon">
+      <img src="../assests/icons/Secure.svg" alt="Security" loading="lazy" class="icon">
       <h3>Secure</h3>
       <p>Safe & Reliable</p>
     </div>
 
-        <div class="block">
-      <img src="../assests/icons/Google Forms.svg" alt="Template library" loading="lazy" class="icon">
+    <div class="block">
+      <img src="../assests/icons/Google Forms.svg" alt="Templates" loading="lazy" class="icon">
       <h3>Templates</h3>
       <p>Ready designs</p>
     </div>
@@ -95,18 +103,54 @@
       <h3>Save Online</h3>
       <p>Cloud storage</p>
     </div>
+
   </div>
 </section>
 
 
-<section class="templates">
+<!-- NEW: SEARCH AND CATEGORIES -->
+
+<section class="template-discovery">
+
+  <div class="discovery-heading">
+    <span class="section-tag">FIND YOUR INSPIRATION</span>
+    <h2>What would you like to create?</h2>
+    <p>Explore creative ideas and find a template that matches your vision.</p>
+  </div>
+
+  <div class="template-search">
+    <span>⌕</span>
+    <input
+      type="search"
+      id="templateSearch"
+      placeholder="Search portfolios, presentations, food templates..."
+      aria-label="Search templates"
+    >
+  </div>
+
+  <div class="category-filters">
+    <button class="category-filter active" data-category="all">All</button>
+    <button class="category-filter" data-category="portfolio">Portfolio</button>
+    <button class="category-filter" data-category="presentation">Presentation</button>
+    <button class="category-filter" data-category="agency">Agency</button>
+    <button class="category-filter" data-category="food">Food</button>
+    <button class="category-filter" data-category="love">Creative</button>
+  </div>
+
+</section>
+
+
+<!-- POPULAR TEMPLATES -->
+
+<section class="templates" id="templates">
+
   <h2>Popular Templates</h2>
 
   <div class="stack-wrapper">
 
-    <div class="stack-card">
+    <div class="stack-card" data-category="portfolio">
       <div class="card-image">
-        <img src="../assests/images/creative protfolio.jpg" alt="A creative team collaborates around a desk, arranging colorful sticky notes and sketching interface wireframes beside a laptop. Labels on the notes include EMPATHIZE, DEFINE, IDEATE, and APPLY. The upbeat planning session is lively and focused." loading="lazy">
+        <img src="../assests/images/creative protfolio.jpg" alt="Creative portfolio template" loading="lazy">
         <span class="badge">Popular</span>
       </div>
       <div class="card-content">
@@ -115,9 +159,9 @@
       </div>
     </div>
 
-    <div class="stack-card">
+    <div class="stack-card" data-category="portfolio">
       <div class="card-image">
-        <img src="../assests/images/minimal designer.jpg" alt="Minimal designer portfolio template preview" loading="lazy">
+        <img src="../assests/images/minimal designer.jpg" alt="Minimal designer portfolio" loading="lazy">
         <span class="badge">Trending</span>
       </div>
       <div class="card-content">
@@ -126,9 +170,9 @@
       </div>
     </div>
 
-    <div class="stack-card">
+    <div class="stack-card" data-category="agency">
       <div class="card-image">
-        <img src="../assests/images/modern agency.jpg" alt="Modern agency portfolio template preview" loading="lazy">
+        <img src="../assests/images/modern agency.jpg" alt="Modern agency template" loading="lazy">
         <span class="badge">New</span>
       </div>
       <div class="card-content">
@@ -137,9 +181,9 @@
       </div>
     </div>
 
-     <div class="stack-card">
+    <div class="stack-card" data-category="love">
       <div class="card-image">
-        <img src="../assests/images/image copy.png" alt="Love-themed portfolio template preview" loading="lazy">
+        <img src="../assests/images/image copy.png" alt="Love themed template" loading="lazy">
         <span class="badge">New</span>
       </div>
       <div class="card-content">
@@ -148,9 +192,9 @@
       </div>
     </div>
 
-      <div class="stack-card">
+    <div class="stack-card" data-category="presentation">
       <div class="card-image">
-        <img src="../assests/images/image copy 2.png" alt="Presentation template preview" loading="lazy">
+        <img src="../assests/images/image copy 2.png" alt="Presentation template" loading="lazy">
         <span class="badge">New</span>
       </div>
       <div class="card-content">
@@ -159,18 +203,27 @@
       </div>
     </div>
 
-         <div class="stack-card">
+    <div class="stack-card" data-category="food">
       <div class="card-image">
-        <img src="../assests/images/image copy 3.png" alt="Food template preview" loading="lazy">
+        <img src="../assests/images/image copy 3.png" alt="Food template" loading="lazy">
         <span class="badge">New</span>
       </div>
       <div class="card-content">
-        <h3>Food Templatesn</h3>
+        <h3>Food Templates</h3>
         <button class="template-btn">Use Template</button>
       </div>
     </div>
+
   </div>
+
+  <p class="no-results" id="noResults">
+    No templates found. Try another search.
+  </p>
+
 </section>
+
+
+<!-- HOW IT WORKS -->
 
 <section class="how-modern">
 
@@ -193,7 +246,7 @@
     <div class="how-item">
       <div class="number">02</div>
       <div class="card">
-        <img src="../assests/icons/Photo Editor.svg" alt="Photo editor tool" class="icon">
+        <img src="../assests/icons/Photo Editor.svg" alt="Photo editor" class="icon">
         <h3>Image Upload</h3>
         <p>Upload and adjust images instantly.</p>
       </div>
@@ -202,7 +255,7 @@
     <div class="how-item">
       <div class="number">03</div>
       <div class="card">
-        <img src="../assests/icons/Color Mode.svg" alt="Color palette icon showing a collection of color swatches for choosing design colors" class="icon">
+        <img src="../assests/icons/Color Mode.svg" alt="Color picker" class="icon">
         <h3>Color Picker</h3>
         <p>Select perfect colors for your design.</p>
       </div>
@@ -231,19 +284,138 @@
 </section>
 
 
+<!-- NEW: TESTIMONIALS -->
+
+<section class="testimonials">
+
+  <div class="testimonial-heading">
+    <span class="section-tag">COMMUNITY LOVE</span>
+    <h2>Made for Creative Minds</h2>
+    <p>A creative space where ideas become designs.</p>
+  </div>
+
+  <div class="testimonial-grid">
+
+    <div class="testimonial-card">
+      <div class="stars">★★★★★</div>
+      <p>"Tintro makes it easier to find inspiration and start designing without feeling overwhelmed."</p>
+      <h3>Creative Explorer</h3>
+      <span>Student Designer</span>
+    </div>
+
+    <div class="testimonial-card">
+      <div class="stars">★★★★★</div>
+      <p>"The template-first approach helps me spend more time creating and less time starting from scratch."</p>
+      <h3>Design Enthusiast</h3>
+      <span>Content Creator</span>
+    </div>
+
+    <div class="testimonial-card">
+      <div class="stars">★★★★★</div>
+      <p>"A simple place to explore ideas, discover layouts and bring my creative projects to life."</p>
+      <h3>Digital Creator</h3>
+      <span>Freelancer</span>
+    </div>
+
+  </div>
+
+  <p class="testimonial-note">
+    Example testimonials — replace these with real user feedback when available.
+  </p>
+
+</section>
+
+
+<!-- NEW: FAQ -->
+
+<section class="faq-section">
+
+  <div class="faq-heading">
+    <span class="section-tag">GOT QUESTIONS?</span>
+    <h2>Frequently Asked Questions</h2>
+    <p>Some quick answers to help you get started.</p>
+  </div>
+
+  <div class="faq-container">
+
+    <details class="faq-item">
+      <summary>What is Tintro?</summary>
+      <p>Tintro is a creative platform where users can discover templates and create designs.</p>
+    </details>
+
+    <details class="faq-item">
+      <summary>Can I customize templates?</summary>
+      <p>Yes. You can open a template in the editor and customize its text, images, colors and layout.</p>
+    </details>
+
+    <details class="faq-item">
+      <summary>Can I upload my own images?</summary>
+      <p>Yes. The design editor is intended to let you add your own images to your designs.</p>
+    </details>
+
+    <details class="faq-item">
+      <summary>Can I download my designs?</summary>
+      <p>Yes. The editor can provide export options for downloading your finished designs.</p>
+    </details>
+
+    <details class="faq-item">
+      <summary>Do I need design experience?</summary>
+      <p>No. Templates and simple editing tools can help beginners get started.</p>
+    </details>
+
+  </div>
+
+</section>
+
+
 <!-- CTA -->
-<section class="cta">
+
+<section class="cta" id="contact">
+
   <div class="cta-inner">
     <h2>Start Building Today</h2>
     <p>Create stunning designs in minutes. No complexity. No limits.</p>
     <button class="cta-btn">Get Started Free</button>
   </div>
+
 </section>
 
-<footer>
-  © 2026 Printfolio. All rights reserved.
+
+<!-- FOOTER -->
+
+<footer class="site-footer">
+
+  <div class="footer-content">
+
+    <div class="footer-brand">
+      <h2>TINTRO</h2>
+      <p>Discover ideas. Create designs. Express yourself.</p>
+    </div>
+
+    <div class="footer-links">
+      <a href="#home">Home</a>
+      <a href="#templates">Templates</a>
+      <a href="#features">Features</a>
+      <a href="#contact">Contact</a>
+    </div>
+
+  </div>
+
+  <div class="footer-bottom">
+    © 2026 Tintro. All rights reserved.
+  </div>
+
 </footer>
 
-  <script src="../js/uii-page.js"></script>
+
+<!-- BACK TO TOP -->
+
+<button id="backToTop" class="back-to-top" aria-label="Back to top">
+  ↑
+</button>
+
+
+<script src="../js/uii-page.js"></script>
+
 </body>
 </html>
