@@ -435,10 +435,6 @@ button {
 }
 
 
-/* =========================
-   TEMPLATE CARDS
-========================= */
-
 .cards {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -538,9 +534,6 @@ button {
 }
 
 
-/* =========================
-   COMMUNITY
-========================= */
 
 .community {
     margin-top: 40px;
@@ -578,10 +571,6 @@ button {
 }
 
 
-/* =========================
-   FOOTER
-========================= */
-
 .footer {
     margin-top: 45px;
     padding: 25px 0;
@@ -598,9 +587,6 @@ button {
 }
 
 
-/* =========================
-   RESPONSIVE
-========================= */
 
 @media (max-width: 1000px) {
 
