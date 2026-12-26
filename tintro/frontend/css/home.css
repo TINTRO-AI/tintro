@@ -255,9 +255,7 @@ button {
 }
 
 
-/* =========================
-   HERO
-========================= */
+/*HERO */
 
 .hero {
     min-height: 280px;
@@ -368,9 +366,6 @@ button {
 }
 
 
-/* =========================
-   SECTION HEADERS
-========================= */
 
 .categories,
 .popular {
@@ -402,10 +397,6 @@ button {
     color: var(--primary);
 }
 
-
-/* =========================
-   CATEGORIES
-========================= */
 
 .category-list {
     display: flex;
