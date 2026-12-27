@@ -107,8 +107,8 @@ section {
     z-index: 1000;
     background: rgba(11,16,32,0.78);
     border-bottom: 1px solid rgba(255,255,255,0.08);
-    backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
     transition: background 0.3s ease, box-shadow 0.3s ease;
 }
 
@@ -120,8 +120,8 @@ section {
     text-decoration: none;
     color: white;
     background: linear-gradient(120deg, #a78bfa, #ff8fbd);
-    background-clip: text;
     -webkit-background-clip: text;
+    background-clip: text;
     -webkit-text-fill-color: transparent;
 }
 
@@ -279,8 +279,8 @@ section {
 
 .hero-content h1 span {
     background: linear-gradient(100deg, #a78bfa, #ff8fbd);
-    background-clip: text;
     -webkit-background-clip: text;
+    background-clip: text;
     -webkit-text-fill-color: transparent;
 }
 
@@ -799,8 +799,8 @@ section {
     font-family: 'Outfit', sans-serif;
     font-size: 27px;
     background: linear-gradient(135deg, #a855f7, #6366f1);
-    background-clip: text;
     -webkit-background-clip: text;
+    background-clip: text;
     -webkit-text-fill-color: transparent;
 }
 
