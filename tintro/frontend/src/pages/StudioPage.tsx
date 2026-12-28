@@ -37,17 +37,28 @@ import {
   Plus,
   Redo2,
   RotateCcw,
+  RotateCw,
   Save,
   Shapes,
   SlidersHorizontal,
   Sparkles,
+  Strikethrough,
   Trash2,
   Type,
+  Underline,
   Undo2,
   X,
+  Crosshair,
+  Maximize2,
 } from 'lucide-react';
 import { BrandMark } from '../components/BrandMark';
 import { CanvasElementView } from '../components/CanvasElementView';
+import {
+  FONT_CATEGORIES,
+  FONT_OPTIONS,
+  getFontCssFamily,
+  type FontCategory,
+} from '../data/fonts';
 import { BACKGROUND_SWATCHES, STARTER_PRESETS } from '../data/templates';
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from '../stores/EditorStore';
 import { useStores } from '../stores/RootStore';
@@ -78,15 +89,13 @@ interface InteractionState {
   moved: boolean;
 }
 
-const FONT_FAMILIES: FontFamily[] = [
-  'DM Sans',
-  'Poppins',
-  'Arial',
-  'Georgia',
-  'Playfair Display',
+const FONT_GROUPS: Exclude<FontCategory, 'All'>[] = [
+  'Sans',
+  'Display',
+  'Serif',
+  'Handwriting',
+  'Retro & Mono',
 ];
-
-const FONT_SIZES = [16, 20, 24, 32, 40, 48, 64, 80] as const;
 
 const RAIL_TOOLS: { id: EditorPanelId; label: string; icon: typeof LayoutGrid }[] = [
   { id: 'templates', label: 'Design', icon: LayoutGrid },
@@ -138,6 +147,8 @@ export const StudioPage = observer(function StudioPage() {
   const interactionRef = useRef<InteractionState | null>(null);
   const [exporting, setExporting] = useState(false);
   const [presetCategory, setPresetCategory] = useState<PresetCategory>('all');
+  const [fontCategory, setFontCategory] = useState<FontCategory>('All');
+  const [fontSearch, setFontSearch] = useState('');
   const [hasBrushStrokes, setHasBrushStrokes] = useState(false);
 
   // Load requested template or panel from query params (?template=...&panel=adjust).
@@ -492,6 +503,19 @@ export const StudioPage = observer(function StudioPage() {
     return STARTER_PRESETS.filter((p) => p.category === presetCategory);
   }, [presetCategory]);
 
+  const filteredFonts = useMemo(() => {
+    const q = fontSearch.trim().toLowerCase();
+    return FONT_OPTIONS.filter((font) => {
+      const catOk = fontCategory === 'All' || font.category === fontCategory;
+      const queryOk =
+        !q ||
+        font.name.toLowerCase().includes(q) ||
+        font.category.toLowerCase().includes(q) ||
+        (font.badge?.toLowerCase().includes(q) ?? false);
+      return catOk && queryOk;
+    });
+  }, [fontCategory, fontSearch]);
+
   const selected = editorStore.selectedElement;
   const selectedText = editorStore.selectedTextElement;
   const selectedImage = editorStore.selectedImageElement;
@@ -610,43 +634,71 @@ export const StudioPage = observer(function StudioPage() {
         <select
           className={styles.fontSelect}
           aria-label="Font family"
+          style={{
+            fontFamily: getFontCssFamily(selectedText?.fontFamily ?? 'DM Sans'),
+          }}
           value={selectedText?.fontFamily ?? 'DM Sans'}
           onChange={(e) =>
             editorStore.updateTextStyle({ fontFamily: e.target.value as FontFamily })
           }
         >
-          {FONT_FAMILIES.map((font) => (
-            <option key={font} value={font}>
-              {font}
-            </option>
+          {FONT_GROUPS.map((group) => (
+            <optgroup key={group} label={group}>
+              {FONT_OPTIONS.filter((f) => f.category === group).map((font) => (
+                <option
+                  key={font.name}
+                  value={font.name}
+                  style={{ fontFamily: getFontCssFamily(font.name) }}
+                >
+                  {font.name}
+                </option>
+              ))}
+            </optgroup>
           ))}
         </select>
 
-        <select
-          className={styles.sizeSelect}
-          aria-label="Font size"
-          value={
-            selectedText &&
-            FONT_SIZES.includes(selectedText.fontSize as (typeof FONT_SIZES)[number])
-              ? selectedText.fontSize
-              : 32
-          }
-          onChange={(e) =>
-            editorStore.updateTextStyle({ fontSize: Number(e.target.value) })
-          }
-        >
-          {FONT_SIZES.map((sz) => (
-            <option key={sz} value={sz}>
-              {sz}
-            </option>
-          ))}
-        </select>
+        <div className={styles.sizeStepper} aria-label="Font size">
+          <button
+            type="button"
+            title="Decrease font size"
+            onClick={() =>
+              editorStore.updateTextStyle({
+                fontSize: Math.max(10, (selectedText?.fontSize ?? 32) - 2),
+              })
+            }
+          >
+            <Minus size={12} />
+          </button>
+          <input
+            type="number"
+            min={10}
+            max={180}
+            aria-label="Font size in pixels"
+            value={selectedText?.fontSize ?? 32}
+            onChange={(e) => {
+              const v = Math.max(10, Math.min(180, Number(e.target.value) || 32));
+              editorStore.updateTextStyle({ fontSize: v }, false);
+            }}
+            onBlur={() => editorStore.commitSnapshot()}
+          />
+          <button
+            type="button"
+            title="Increase font size"
+            onClick={() =>
+              editorStore.updateTextStyle({
+                fontSize: Math.min(180, (selectedText?.fontSize ?? 32) + 2),
+              })
+            }
+          >
+            <Plus size={12} />
+          </button>
+        </div>
 
         <label className={styles.colorControl} title="Text color">
           <Type size={14} />
           <input
             type="color"
-            value={selectedText?.color ?? '#25243a'}
+            value={selectedText?.color ?? '#252b42'}
             onChange={(e) =>
               editorStore.updateTextStyle({ color: e.target.value }, true)
             }
@@ -675,6 +727,37 @@ export const StudioPage = observer(function StudioPage() {
           onClick={() => editorStore.toggleItalic()}
         >
           <Italic size={15} />
+        </button>
+        <button
+          className={`${styles.iconButton} ${
+            selectedText?.textDecoration === 'underline' ? styles.iconButtonActive : ''
+          }`}
+          type="button"
+          title="Underline"
+          onClick={() => editorStore.toggleUnderline()}
+        >
+          <Underline size={15} />
+        </button>
+        <button
+          className={`${styles.iconButton} ${
+            selectedText?.textDecoration === 'line-through' ? styles.iconButtonActive : ''
+          }`}
+          type="button"
+          title="Strikethrough"
+          onClick={() => editorStore.toggleStrikethrough()}
+        >
+          <Strikethrough size={15} />
+        </button>
+        <button
+          className={`${styles.iconButton} ${
+            selectedText?.textTransform === 'uppercase' ? styles.iconButtonActive : ''
+          }`}
+          type="button"
+          title="Uppercase"
+          style={{ fontSize: 11, fontWeight: 800 }}
+          onClick={() => editorStore.toggleUppercase()}
+        >
+          AA
         </button>
         <button
           className={`${styles.iconButton} ${
@@ -839,11 +922,22 @@ export const StudioPage = observer(function StudioPage() {
           {editorStore.activePanel === 'adjust' && (
             <section>
               {!selectedImage ? (
-                <p className={styles.panelCopy}>
-                  Select any image layer on the canvas (or upload a photo) to
-                  apply Photoshop-style filters, tone adjustments, blur, and
-                  corner radius.
-                </p>
+                <>
+                  <p className={styles.panelCopy}>
+                    Select any image layer on the canvas or upload a photo to
+                    edit with 14 filter presets, tone sliders, vignette, matte
+                    fade, frame borders, invert, and transforms.
+                  </p>
+                  <button
+                    type="button"
+                    className={styles.uploadDropzone}
+                    onClick={() => imageInputRef.current?.click()}
+                  >
+                    <CloudUpload size={24} />
+                    <b>Upload Photo to Edit</b>
+                    <small>PNG, JPG, WEBP (max 5 MB)</small>
+                  </button>
+                </>
               ) : (
                 <>
                   <p className={styles.panelCopy}>
@@ -870,6 +964,8 @@ export const StudioPage = observer(function StudioPage() {
                       </button>
                     ))}
                   </div>
+
+                  <div className={styles.subSectionTitle}>Light &amp; Color</div>
 
                   <div className={styles.adjustSliderRow}>
                     <label>
@@ -933,6 +1029,26 @@ export const StudioPage = observer(function StudioPage() {
 
                   <div className={styles.adjustSliderRow}>
                     <label>
+                      <span>Temperature (Cool / Warm)</span>
+                      <strong>{imageFilters.temperature ?? 0}</strong>
+                    </label>
+                    <input
+                      type="range"
+                      min={-50}
+                      max={50}
+                      value={imageFilters.temperature ?? 0}
+                      onChange={(e) =>
+                        editorStore.updateImageFilters(
+                          { temperature: Number(e.target.value) },
+                          false,
+                        )
+                      }
+                      onMouseUp={() => editorStore.commitSnapshot()}
+                    />
+                  </div>
+
+                  <div className={styles.adjustSliderRow}>
+                    <label>
                       <span>Warmth (Sepia)</span>
                       <strong>{imageFilters.sepia}%</strong>
                     </label>
@@ -944,6 +1060,68 @@ export const StudioPage = observer(function StudioPage() {
                       onChange={(e) =>
                         editorStore.updateImageFilters(
                           { sepia: Number(e.target.value) },
+                          false,
+                        )
+                      }
+                      onMouseUp={() => editorStore.commitSnapshot()}
+                    />
+                  </div>
+
+                  <div className={styles.adjustSliderRow}>
+                    <label>
+                      <span>Hue Rotate</span>
+                      <strong>{imageFilters.hueRotate}°</strong>
+                    </label>
+                    <input
+                      type="range"
+                      min={-180}
+                      max={180}
+                      value={imageFilters.hueRotate}
+                      onChange={(e) =>
+                        editorStore.updateImageFilters(
+                          { hueRotate: Number(e.target.value) },
+                          false,
+                        )
+                      }
+                      onMouseUp={() => editorStore.commitSnapshot()}
+                    />
+                  </div>
+
+                  <div className={styles.subSectionTitle}>Effects &amp; Detail</div>
+
+                  <div className={styles.adjustSliderRow}>
+                    <label>
+                      <span>Matte Fade</span>
+                      <strong>{imageFilters.fade ?? 0}%</strong>
+                    </label>
+                    <input
+                      type="range"
+                      min={0}
+                      max={100}
+                      value={imageFilters.fade ?? 0}
+                      onChange={(e) =>
+                        editorStore.updateImageFilters(
+                          { fade: Number(e.target.value) },
+                          false,
+                        )
+                      }
+                      onMouseUp={() => editorStore.commitSnapshot()}
+                    />
+                  </div>
+
+                  <div className={styles.adjustSliderRow}>
+                    <label>
+                      <span>Vignette</span>
+                      <strong>{imageFilters.vignette ?? 0}%</strong>
+                    </label>
+                    <input
+                      type="range"
+                      min={0}
+                      max={100}
+                      value={imageFilters.vignette ?? 0}
+                      onChange={(e) =>
+                        editorStore.updateImageFilters(
+                          { vignette: Number(e.target.value) },
                           false,
                         )
                       }
@@ -973,33 +1151,13 @@ export const StudioPage = observer(function StudioPage() {
 
                   <div className={styles.adjustSliderRow}>
                     <label>
-                      <span>Hue Rotate</span>
-                      <strong>{imageFilters.hueRotate}°</strong>
-                    </label>
-                    <input
-                      type="range"
-                      min={-180}
-                      max={180}
-                      value={imageFilters.hueRotate}
-                      onChange={(e) =>
-                        editorStore.updateImageFilters(
-                          { hueRotate: Number(e.target.value) },
-                          false,
-                        )
-                      }
-                      onMouseUp={() => editorStore.commitSnapshot()}
-                    />
-                  </div>
-
-                  <div className={styles.adjustSliderRow}>
-                    <label>
                       <span>Gaussian Blur</span>
                       <strong>{imageFilters.blur}px</strong>
                     </label>
                     <input
                       type="range"
                       min={0}
-                      max={16}
+                      max={20}
                       step={0.5}
                       value={imageFilters.blur}
                       onChange={(e) =>
@@ -1014,19 +1172,121 @@ export const StudioPage = observer(function StudioPage() {
 
                   <div className={styles.adjustSliderRow}>
                     <label>
+                      <span>Invert / Negative</span>
+                      <strong>{imageFilters.invert ?? 0}%</strong>
+                    </label>
+                    <input
+                      type="range"
+                      min={0}
+                      max={100}
+                      value={imageFilters.invert ?? 0}
+                      onChange={(e) =>
+                        editorStore.updateImageFilters(
+                          { invert: Number(e.target.value) },
+                          false,
+                        )
+                      }
+                      onMouseUp={() => editorStore.commitSnapshot()}
+                    />
+                  </div>
+
+                  <div className={styles.subSectionTitle}>Frame &amp; Fit</div>
+
+                  <div className={styles.adjustSliderRow}>
+                    <label>
                       <span>Corner Radius</span>
                       <strong>{selectedImage.borderRadius ?? 10}px</strong>
                     </label>
                     <input
                       type="range"
                       min={0}
-                      max={140}
+                      max={180}
                       value={selectedImage.borderRadius ?? 10}
                       onChange={(e) =>
                         editorStore.setBorderRadius(Number(e.target.value), false)
                       }
                       onMouseUp={() => editorStore.commitSnapshot()}
                     />
+                  </div>
+
+                  <div className={styles.adjustSliderRow}>
+                    <label>
+                      <span>Photo Frame Border</span>
+                      <strong>{selectedImage.borderWidth ?? 0}px</strong>
+                    </label>
+                    <input
+                      type="range"
+                      min={0}
+                      max={28}
+                      value={selectedImage.borderWidth ?? 0}
+                      onChange={(e) =>
+                        editorStore.setImageBorder(
+                          { borderWidth: Number(e.target.value) },
+                          false,
+                        )
+                      }
+                      onMouseUp={() => editorStore.commitSnapshot()}
+                    />
+                  </div>
+
+                  {(selectedImage.borderWidth ?? 0) > 0 && (
+                    <div className={styles.colorMiniRow}>
+                      <span>Frame Color</span>
+                      <input
+                        type="color"
+                        value={selectedImage.borderColor ?? '#ffffff'}
+                        onChange={(e) =>
+                          editorStore.setImageBorder(
+                            { borderColor: e.target.value },
+                            true,
+                          )
+                        }
+                      />
+                    </div>
+                  )}
+
+                  <div className={styles.toggleChipRow}>
+                    <button
+                      type="button"
+                      className={`${styles.toggleChip} ${
+                        (selectedImage.objectFit ?? 'cover') === 'cover'
+                          ? styles.toggleChipActive
+                          : ''
+                      }`}
+                      onClick={() => editorStore.setImageObjectFit('cover')}
+                    >
+                      Crop Fill
+                    </button>
+                    <button
+                      type="button"
+                      className={`${styles.toggleChip} ${
+                        selectedImage.objectFit === 'contain'
+                          ? styles.toggleChipActive
+                          : ''
+                      }`}
+                      onClick={() => editorStore.setImageObjectFit('contain')}
+                    >
+                      Fit Full
+                    </button>
+                  </div>
+
+                  <div className={styles.subSectionTitle}>Transform</div>
+
+                  <div className={styles.quickRow}>
+                    <button
+                      type="button"
+                      className={styles.wideButton}
+                      onClick={() => editorStore.rotateSelectedBy(-90)}
+                    >
+                      <RotateCcw size={13} /> -90°
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.wideButton}
+                      onClick={() => editorStore.rotateSelectedBy(90)}
+                    >
+                      <RotateCw size={13} /> +90°
+                    </button>
                   </div>
 
                   <div className={styles.quickRow}>
@@ -1046,6 +1306,23 @@ export const StudioPage = observer(function StudioPage() {
                     </button>
                   </div>
 
+                  <div className={styles.quickRow}>
+                    <button
+                      type="button"
+                      className={styles.wideButton}
+                      onClick={() => editorStore.centerSelected()}
+                    >
+                      <Crosshair size={13} /> Center
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.wideButton}
+                      onClick={() => editorStore.fitSelectedImageToCanvas()}
+                    >
+                      <Maximize2 size={13} /> Fill Canvas
+                    </button>
+                  </div>
+
                   <button
                     type="button"
                     className={styles.wideButton}
@@ -1061,7 +1338,8 @@ export const StudioPage = observer(function StudioPage() {
           {editorStore.activePanel === 'text' && (
             <section>
               <p className={styles.panelCopy}>
-                Add a text layer and double-click it to start typing.
+                Add a text layer and pick from {FONT_OPTIONS.length} stylish
+                InShot &amp; Google fonts.
               </p>
               <button
                 className={styles.addOption}
@@ -1069,7 +1347,7 @@ export const StudioPage = observer(function StudioPage() {
                 onClick={() => editorStore.addText('heading')}
               >
                 <strong className={styles.sampleHeading}>Add a heading</strong>
-                <Plus size={15} color="#7866ed" />
+                <Plus size={15} color="#6c8cff" />
               </button>
               <button
                 className={styles.addOption}
@@ -1079,7 +1357,7 @@ export const StudioPage = observer(function StudioPage() {
                 <strong className={styles.sampleSubheading}>
                   Add a subheading
                 </strong>
-                <Plus size={15} color="#7866ed" />
+                <Plus size={15} color="#6c8cff" />
               </button>
               <button
                 className={styles.addOption}
@@ -1087,8 +1365,208 @@ export const StudioPage = observer(function StudioPage() {
                 onClick={() => editorStore.addText('body')}
               >
                 <span className={styles.sampleBody}>Add body text</span>
-                <Plus size={15} color="#7866ed" />
+                <Plus size={15} color="#6c8cff" />
               </button>
+
+              <div className={styles.subSectionTitle}>
+                Typography ({FONT_OPTIONS.length} Fonts)
+              </div>
+
+              <input
+                type="search"
+                className={styles.fontSearchInput}
+                placeholder="Search fonts (Bebas, Pacifico, Playfair...)"
+                value={fontSearch}
+                onChange={(e) => setFontSearch(e.target.value)}
+                aria-label="Search fonts"
+              />
+
+              <div className={styles.chipRow}>
+                {FONT_CATEGORIES.map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    className={`${styles.chip} ${
+                      fontCategory === cat ? styles.chipActive : ''
+                    }`}
+                    onClick={() => setFontCategory(cat)}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
+
+              <div className={styles.fontListScroll}>
+                {filteredFonts.map((font) => (
+                  <button
+                    key={font.name}
+                    type="button"
+                    className={`${styles.fontCard} ${
+                      selectedText?.fontFamily === font.name
+                        ? styles.fontCardActive
+                        : ''
+                    }`}
+                    onClick={() =>
+                      editorStore.updateTextStyle({ fontFamily: font.name })
+                    }
+                  >
+                    <span
+                      className={styles.fontCardPreview}
+                      style={{ fontFamily: getFontCssFamily(font.name) }}
+                    >
+                      {font.name}
+                    </span>
+                    <span className={styles.fontCardMeta}>
+                      {font.badge ?? font.category}
+                    </span>
+                  </button>
+                ))}
+              </div>
+
+              {selectedText && (
+                <>
+                  <div className={styles.subSectionTitle}>Style &amp; Spacing</div>
+
+                  <div className={styles.adjustSliderRow}>
+                    <label>
+                      <span>Font Size</span>
+                      <strong>{selectedText.fontSize}px</strong>
+                    </label>
+                    <input
+                      type="range"
+                      min={12}
+                      max={160}
+                      value={selectedText.fontSize}
+                      onChange={(e) =>
+                        editorStore.updateTextStyle(
+                          { fontSize: Number(e.target.value) },
+                          false,
+                        )
+                      }
+                      onMouseUp={() => editorStore.commitSnapshot()}
+                    />
+                  </div>
+
+                  <div className={styles.adjustSliderRow}>
+                    <label>
+                      <span>Letter Spacing</span>
+                      <strong>{selectedText.letterSpacing ?? 0}px</strong>
+                    </label>
+                    <input
+                      type="range"
+                      min={-4}
+                      max={20}
+                      step={0.5}
+                      value={selectedText.letterSpacing ?? 0}
+                      onChange={(e) =>
+                        editorStore.updateTextStyle(
+                          { letterSpacing: Number(e.target.value) },
+                          false,
+                        )
+                      }
+                      onMouseUp={() => editorStore.commitSnapshot()}
+                    />
+                  </div>
+
+                  <div className={styles.adjustSliderRow}>
+                    <label>
+                      <span>Line Height</span>
+                      <strong>{selectedText.lineHeight.toFixed(2)}</strong>
+                    </label>
+                    <input
+                      type="range"
+                      min={0.8}
+                      max={2.4}
+                      step={0.05}
+                      value={selectedText.lineHeight}
+                      onChange={(e) =>
+                        editorStore.updateTextStyle(
+                          { lineHeight: Number(e.target.value) },
+                          false,
+                        )
+                      }
+                      onMouseUp={() => editorStore.commitSnapshot()}
+                    />
+                  </div>
+
+                  <div className={styles.adjustSliderRow}>
+                    <label>
+                      <span>Text Outline / Stroke</span>
+                      <strong>{selectedText.textStrokeWidth ?? 0}px</strong>
+                    </label>
+                    <input
+                      type="range"
+                      min={0}
+                      max={8}
+                      step={0.5}
+                      value={selectedText.textStrokeWidth ?? 0}
+                      onChange={(e) =>
+                        editorStore.updateTextStyle(
+                          { textStrokeWidth: Number(e.target.value) },
+                          false,
+                        )
+                      }
+                      onMouseUp={() => editorStore.commitSnapshot()}
+                    />
+                  </div>
+
+                  {(selectedText.textStrokeWidth ?? 0) > 0 && (
+                    <div className={styles.colorMiniRow}>
+                      <span>Outline Color</span>
+                      <input
+                        type="color"
+                        value={selectedText.textStrokeColor ?? '#252b42'}
+                        onChange={(e) =>
+                          editorStore.updateTextStyle({
+                            textStrokeColor: e.target.value,
+                          })
+                        }
+                      />
+                    </div>
+                  )}
+
+                  <div className={styles.toggleChipRow}>
+                    <button
+                      type="button"
+                      className={`${styles.toggleChip} ${
+                        selectedText.textBgEnabled ? styles.toggleChipActive : ''
+                      }`}
+                      onClick={() =>
+                        editorStore.updateTextStyle({
+                          textBgEnabled: !selectedText.textBgEnabled,
+                          textBgColor: selectedText.textBgColor ?? '#eef2ff',
+                        })
+                      }
+                    >
+                      BG Highlight
+                    </button>
+                    <button
+                      type="button"
+                      className={`${styles.toggleChip} ${
+                        selectedText.shadow ? styles.toggleChipActive : ''
+                      }`}
+                      onClick={() => editorStore.toggleShadow()}
+                    >
+                      Text Shadow
+                    </button>
+                  </div>
+
+                  {selectedText.textBgEnabled && (
+                    <div className={styles.colorMiniRow}>
+                      <span>Background Color</span>
+                      <input
+                        type="color"
+                        value={selectedText.textBgColor ?? '#eef2ff'}
+                        onChange={(e) =>
+                          editorStore.updateTextStyle({
+                            textBgColor: e.target.value,
+                          })
+                        }
+                      />
+                    </div>
+                  )}
+                </>
+              )}
             </section>
           )}
 

@@ -336,7 +336,7 @@ export const LandingPage = observer(function LandingPage() {
           {filteredTemplates.map((tpl) => (
             <article className={styles.stackCard} key={tpl.id}>
               <div className={styles.cardImage}>
-                <img src={tpl.image} alt={tpl.alt} loading="lazy" />
+                <img src={tpl.image} alt={tpl.alt} />
                 <span className={styles.badge}>{tpl.badge}</span>
               </div>
               <div className={styles.cardContent}>

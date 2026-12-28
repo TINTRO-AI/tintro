@@ -346,7 +346,7 @@ export class EditorStore {
   updateImageFilters(patch: Partial<ImageFilters>, commit = false): void {
     const el = this.selectedImageElement;
     if (!el) return;
-    el.filters = { ...(el.filters ?? DEFAULT_IMAGE_FILTERS), ...patch };
+    el.filters = { ...DEFAULT_IMAGE_FILTERS, ...(el.filters ?? {}), ...patch };
     el.filterPreset = 'custom';
     if (commit) this.pushSnapshot();
     else this.scheduleSave();
@@ -360,7 +360,7 @@ export class EditorStore {
     }
     const preset = PHOTO_FILTER_PRESETS.find((p) => p.id === presetId);
     if (!preset) return;
-    el.filters = { ...preset.filters };
+    el.filters = { ...DEFAULT_IMAGE_FILTERS, ...preset.filters };
     el.filterPreset = preset.id;
     this.pushSnapshot();
     this.showToast(`Applied ${preset.name} filter`);
@@ -372,6 +372,9 @@ export class EditorStore {
     el.filters = { ...DEFAULT_IMAGE_FILTERS };
     el.filterPreset = 'original';
     el.borderRadius = 10;
+    el.borderWidth = 0;
+    el.borderColor = '#ffffff';
+    el.objectFit = 'cover';
     el.rotation = 0;
     el.flipX = false;
     el.flipY = false;
@@ -387,6 +390,61 @@ export class EditorStore {
     el.borderRadius = Math.max(0, Math.min(180, radius));
     if (commit) this.pushSnapshot();
     else this.scheduleSave();
+  }
+
+  setImageBorder(
+    patch: { borderWidth?: number; borderColor?: string },
+    commit = false,
+  ): void {
+    const el = this.selectedImageElement;
+    if (!el) return;
+    if (patch.borderWidth !== undefined) {
+      el.borderWidth = Math.max(0, Math.min(30, patch.borderWidth));
+    }
+    if (patch.borderColor !== undefined) {
+      el.borderColor = patch.borderColor;
+    }
+    if (commit) this.pushSnapshot();
+    else this.scheduleSave();
+  }
+
+  setImageObjectFit(fit: 'cover' | 'contain'): void {
+    const el = this.selectedImageElement;
+    if (!el) return;
+    el.objectFit = fit;
+    this.pushSnapshot();
+  }
+
+  centerSelected(): void {
+    const el = this.selectedElement;
+    if (!el || el.locked) return;
+    el.x = Math.round((CANVAS_WIDTH - el.width) / 2);
+    el.y = Math.round((CANVAS_HEIGHT - el.height) / 2);
+    this.pushSnapshot();
+    this.showToast('Centered on canvas');
+  }
+
+  fitSelectedImageToCanvas(): void {
+    const el = this.selectedImageElement;
+    if (!el || el.locked) return;
+    el.x = 0;
+    el.y = 0;
+    el.width = CANVAS_WIDTH;
+    el.height = CANVAS_HEIGHT;
+    el.borderRadius = 0;
+    el.rotation = 0;
+    this.pushSnapshot();
+    this.showToast('Fitted photo to canvas');
+  }
+
+  rotateSelectedBy(deltaDeg: number): void {
+    const el = this.selectedElement;
+    if (!el) return;
+    let next = (el.rotation ?? 0) + deltaDeg;
+    while (next > 180) next -= 360;
+    while (next < -180) next += 360;
+    el.rotation = Math.round(next);
+    this.pushSnapshot();
   }
 
   setRotation(degrees: number, commit = false): void {
@@ -475,8 +533,18 @@ export class EditorStore {
     patch: Partial<{
       fontFamily: FontFamily;
       fontSize: number;
+      fontWeight: '400' | '600' | '700';
+      fontStyle: 'normal' | 'italic';
       color: string;
       textAlign: TextAlign;
+      lineHeight: number;
+      letterSpacing: number;
+      textTransform: 'none' | 'uppercase' | 'lowercase' | 'capitalize';
+      textDecoration: 'none' | 'underline' | 'line-through';
+      textBgEnabled: boolean;
+      textBgColor: string;
+      textStrokeWidth: number;
+      textStrokeColor: string;
     }>,
     commit = true,
   ): void {
@@ -510,6 +578,38 @@ export class EditorStore {
       return;
     }
     el.fontStyle = el.fontStyle === 'italic' ? 'normal' : 'italic';
+    this.pushSnapshot();
+  }
+
+  toggleUnderline(): void {
+    const el = this.selectedTextElement;
+    if (!el) {
+      this.showToast('Select a text layer first.');
+      return;
+    }
+    el.textDecoration = el.textDecoration === 'underline' ? 'none' : 'underline';
+    this.pushSnapshot();
+  }
+
+  toggleStrikethrough(): void {
+    const el = this.selectedTextElement;
+    if (!el) {
+      this.showToast('Select a text layer first.');
+      return;
+    }
+    el.textDecoration =
+      el.textDecoration === 'line-through' ? 'none' : 'line-through';
+    this.pushSnapshot();
+  }
+
+  toggleUppercase(): void {
+    const el = this.selectedTextElement;
+    if (!el) {
+      this.showToast('Select a text layer first.');
+      return;
+    }
+    el.textTransform =
+      el.textTransform === 'uppercase' ? 'none' : 'uppercase';
     this.pushSnapshot();
   }
 

@@ -112,6 +112,100 @@ export const PHOTO_FILTER_PRESETS: PhotoFilterPreset[] = [
       grayscale: 12,
       hueRotate: -8,
       blur: 0,
+      vignette: 38,
+    },
+  },
+  {
+    id: 'golden',
+    name: 'Golden Hour',
+    swatch: 'linear-gradient(135deg, #f59e0b, #ea580c)',
+    filters: {
+      brightness: 112,
+      contrast: 108,
+      saturation: 132,
+      sepia: 36,
+      grayscale: 0,
+      hueRotate: -6,
+      blur: 0,
+      temperature: 28,
+      vignette: 18,
+    },
+  },
+  {
+    id: 'polaroid',
+    name: 'Polaroid',
+    swatch: 'linear-gradient(135deg, #fde68a, #93c5fd)',
+    filters: {
+      brightness: 108,
+      contrast: 92,
+      saturation: 88,
+      sepia: 22,
+      grayscale: 0,
+      hueRotate: 4,
+      blur: 0,
+      fade: 24,
+      vignette: 22,
+    },
+  },
+  {
+    id: 'cyberpunk',
+    name: 'Cyberpunk',
+    swatch: 'linear-gradient(135deg, #06b6d4, #ec4899)',
+    filters: {
+      brightness: 104,
+      contrast: 134,
+      saturation: 165,
+      sepia: 0,
+      grayscale: 0,
+      hueRotate: -28,
+      blur: 0,
+      temperature: -22,
+      vignette: 28,
+    },
+  },
+  {
+    id: 'matte',
+    name: 'Matte Film',
+    swatch: 'linear-gradient(135deg, #94a3b8, #cbd5e1)',
+    filters: {
+      brightness: 106,
+      contrast: 84,
+      saturation: 82,
+      sepia: 12,
+      grayscale: 10,
+      hueRotate: 0,
+      blur: 0,
+      fade: 36,
+    },
+  },
+  {
+    id: 'pastel',
+    name: 'Pastel Dream',
+    swatch: 'linear-gradient(135deg, #c4b5fd, #fbcfe8)',
+    filters: {
+      brightness: 114,
+      contrast: 90,
+      saturation: 95,
+      sepia: 8,
+      grayscale: 0,
+      hueRotate: 14,
+      blur: 0,
+      fade: 20,
+    },
+  },
+  {
+    id: 'negative',
+    name: 'Invert / X-Ray',
+    swatch: 'linear-gradient(135deg, #0f172a, #e2e8f0)',
+    filters: {
+      brightness: 100,
+      contrast: 112,
+      saturation: 100,
+      sepia: 0,
+      grayscale: 0,
+      hueRotate: 0,
+      blur: 0,
+      invert: 100,
     },
   },
 ];
@@ -127,16 +221,31 @@ export const BLEND_MODES: { value: BlendMode; label: string }[] = [
 ];
 
 export function buildCssFilter(filters?: ImageFilters): string {
-  const f = filters ?? DEFAULT_IMAGE_FILTERS;
+  const f = { ...DEFAULT_IMAGE_FILTERS, ...(filters ?? {}) };
   const parts: string[] = [];
-  if (f.brightness !== 100) parts.push(`brightness(${f.brightness}%)`);
-  if (f.contrast !== 100) parts.push(`contrast(${f.contrast}%)`);
+  const effectiveBrightness = f.brightness + (f.fade ?? 0) * 0.14;
+  const effectiveContrast = Math.max(20, f.contrast - (f.fade ?? 0) * 0.28);
+  if (Math.abs(effectiveBrightness - 100) > 0.5) {
+    parts.push(`brightness(${effectiveBrightness.toFixed(0)}%)`);
+  }
+  if (Math.abs(effectiveContrast - 100) > 0.5) {
+    parts.push(`contrast(${effectiveContrast.toFixed(0)}%)`);
+  }
   if (f.saturation !== 100) parts.push(`saturate(${f.saturation}%)`);
   if (f.sepia > 0) parts.push(`sepia(${f.sepia}%)`);
   if (f.grayscale > 0) parts.push(`grayscale(${f.grayscale}%)`);
   if (f.hueRotate !== 0) parts.push(`hue-rotate(${f.hueRotate}deg)`);
   if (f.blur > 0) parts.push(`blur(${f.blur}px)`);
+  if ((f.invert ?? 0) > 0) parts.push(`invert(${f.invert}%)`);
   return parts.length > 0 ? parts.join(' ') : 'none';
+}
+
+export function getTemperatureOverlayColor(temperature = 0): string | null {
+  if (!temperature) return null;
+  const alpha = Math.min(0.45, (Math.abs(temperature) / 50) * 0.34);
+  return temperature > 0
+    ? `rgba(255, 166, 64, ${alpha.toFixed(3)})`
+    : `rgba(74, 152, 255, ${alpha.toFixed(3)})`;
 }
 
 export const VIDEO_FILTER_CSS: Record<

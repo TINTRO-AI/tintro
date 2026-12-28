@@ -5,7 +5,8 @@ import type {
   ResizeHandlePosition,
   ShapeCanvasElement,
 } from '../types/design';
-import { buildCssFilter } from '../utils/filters';
+import { getFontCssFamily } from '../data/fonts';
+import { buildCssFilter, getTemperatureOverlayColor } from '../utils/filters';
 import styles from '../pages/StudioPage.module.css';
 
 interface CanvasElementViewProps {
@@ -118,25 +119,71 @@ export const CanvasElementView = observer(function CanvasElementView({
   if (element.type === 'image') {
     const cssFilter = buildCssFilter(element.filters);
     const radius = element.borderRadius ?? 10;
+    const borderWidth = element.borderWidth ?? 0;
+    const borderColor = element.borderColor ?? '#ffffff';
+    const vignette = element.filters?.vignette ?? 0;
+    const tempOverlay = getTemperatureOverlayColor(element.filters?.temperature ?? 0);
     return (
       <div
         className={classNames}
         style={{
           ...baseStyle,
           borderRadius: `${radius}px`,
+          border: borderWidth > 0 ? `${borderWidth}px solid ${borderColor}` : undefined,
+          boxSizing: 'border-box',
           boxShadow: element.shadow
             ? '0 14px 36px rgba(24, 18, 52, 0.32)'
             : undefined,
         }}
         onPointerDown={(e) => onStartDrag(e, element)}
       >
-        <img
-          src={element.src}
-          alt={element.label}
-          className={styles.imageFill}
-          style={{ filter: cssFilter }}
-          draggable={false}
-        />
+        <div
+          style={{
+            position: 'relative',
+            width: '100%',
+            height: '100%',
+            borderRadius: `${Math.max(0, radius - borderWidth)}px`,
+            overflow: 'hidden',
+          }}
+        >
+          <img
+            src={element.src}
+            alt={element.label}
+            className={styles.imageFill}
+            style={{
+              filter: cssFilter,
+              objectFit: element.objectFit ?? 'cover',
+              borderRadius: 0,
+            }}
+            draggable={false}
+          />
+          {tempOverlay && (
+            <span
+              aria-hidden="true"
+              style={{
+                position: 'absolute',
+                inset: 0,
+                background: tempOverlay,
+                mixBlendMode: 'soft-light',
+                pointerEvents: 'none',
+              }}
+            />
+          )}
+          {vignette > 0 && (
+            <span
+              aria-hidden="true"
+              style={{
+                position: 'absolute',
+                inset: 0,
+                background: `radial-gradient(circle at center, transparent 42%, rgba(10, 12, 24, ${(
+                  (vignette / 100) *
+                  0.82
+                ).toFixed(3)}) 100%)`,
+                pointerEvents: 'none',
+              }}
+            />
+          )}
+        </div>
         {selected &&
           interactive &&
           !element.locked &&
@@ -197,18 +244,36 @@ export const CanvasElementView = observer(function CanvasElementView({
     );
   }
 
+  const strokeWidth = element.textStrokeWidth ?? 0;
   return (
     <div
       className={classNames}
       style={{
         ...baseStyle,
-        fontFamily: element.fontFamily,
+        fontFamily: getFontCssFamily(element.fontFamily),
         fontSize: `${element.fontSize}px`,
         fontWeight: element.fontWeight,
         fontStyle: element.fontStyle,
         color: element.color,
         textAlign: element.textAlign,
         lineHeight: element.lineHeight,
+        letterSpacing: element.letterSpacing ? `${element.letterSpacing}px` : undefined,
+        textTransform: element.textTransform && element.textTransform !== 'none'
+          ? element.textTransform
+          : undefined,
+        textDecoration: element.textDecoration && element.textDecoration !== 'none'
+          ? element.textDecoration
+          : undefined,
+        backgroundColor: element.textBgEnabled
+          ? element.textBgColor || '#ffffff'
+          : undefined,
+        borderRadius: element.textBgEnabled ? '10px' : undefined,
+        padding: element.textBgEnabled ? '8px 14px' : undefined,
+        WebkitTextStroke:
+          strokeWidth > 0
+            ? `${strokeWidth}px ${element.textStrokeColor || '#252b42'}`
+            : undefined,
+        paintOrder: strokeWidth > 0 ? 'stroke fill' : undefined,
         textShadow: element.shadow
           ? '0 6px 20px rgba(15, 16, 36, 0.42)'
           : undefined,
