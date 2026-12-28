@@ -30,6 +30,17 @@ export interface VideoClip {
   textPosition: VideoTextPosition;
   textColor: string;
   fontSize: number;
+  fontFamily?: string;
+  fontWeight?: '400' | '600' | '700' | '800';
+  fontStyle?: 'normal' | 'italic';
+  textAlign?: 'left' | 'center' | 'right';
+  letterSpacing?: number;
+  textUppercase?: boolean;
+  textBgEnabled?: boolean;
+  textBgColor?: string;
+  textStrokeWidth?: number;
+  textStrokeColor?: string;
+  textShadow?: boolean;
 }
 
 export const ASPECT_RATIO_DIMENSIONS: Record<

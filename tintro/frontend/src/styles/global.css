@@ -4,13 +4,35 @@
   padding: 0;
 }
 
+:root {
+  --tintro-primary: #6c8cff;
+  --tintro-secondary: #8f6bff;
+  --tintro-purple: #7866ed;
+  --tintro-bg: #f5f7fb;
+  --tintro-surface: #ffffff;
+  --tintro-surface-soft: #f1f4ff;
+  --tintro-tint: #eef2ff;
+  --tintro-lavender: #f0edff;
+  --tintro-hero-bg: linear-gradient(120deg, #e4ecff, #e9e4ff);
+  --tintro-panel-bg: linear-gradient(135deg, #e2eaff, #eae5ff, #f0eaff);
+  --tintro-ink: #252b42;
+  --tintro-muted: #7d8499;
+  --tintro-muted-strong: #606982;
+  --tintro-border: #e8ebf3;
+  --tintro-shadow: 0 8px 28px rgba(60, 80, 140, 0.08);
+}
+
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 85px;
+  background: var(--tintro-bg);
+  color: var(--tintro-ink);
 }
 
 body {
   min-height: 100vh;
+  background: var(--tintro-bg);
+  color: var(--tintro-ink);
   font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   -webkit-font-smoothing: antialiased;
 }

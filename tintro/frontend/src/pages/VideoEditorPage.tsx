@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useMemo,
   useRef,
   useState,
   type ChangeEvent,
@@ -7,11 +8,16 @@ import {
 import { Link } from 'react-router-dom';
 import { observer } from 'mobx-react-lite';
 import {
+  AlignCenter,
+  AlignLeft,
+  AlignRight,
   ArrowLeft,
   ArrowRight,
+  Bold,
   Copy,
   Download,
   Film,
+  Italic,
   Music,
   Pause,
   Play,
@@ -25,6 +31,13 @@ import {
   Wand2,
 } from 'lucide-react';
 import { BrandMark } from '../components/BrandMark';
+import {
+  FONT_CATEGORIES,
+  FONT_OPTIONS,
+  ensureFontLoaded,
+  getFontCssFamily,
+  type FontCategory,
+} from '../data/fonts';
 import { useStores } from '../stores/RootStore';
 import {
   ASPECT_RATIO_DIMENSIONS,
@@ -70,6 +83,21 @@ export const VideoEditorPage = observer(function VideoEditorPage() {
   const [exporting, setExporting] = useState(false);
   const [exportProgress, setExportProgress] = useState(0);
   const [toast, setToast] = useState<string | null>(null);
+  const [fontCategory, setFontCategory] = useState<FontCategory>('All');
+  const [fontSearch, setFontSearch] = useState('');
+
+  const filteredFonts = useMemo(() => {
+    const q = fontSearch.trim().toLowerCase();
+    return FONT_OPTIONS.filter((font) => {
+      const catOk = fontCategory === 'All' || font.category === fontCategory;
+      const queryOk =
+        !q ||
+        font.name.toLowerCase().includes(q) ||
+        font.category.toLowerCase().includes(q) ||
+        (font.badge?.toLowerCase().includes(q) ?? false);
+      return catOk && queryOk;
+    });
+  }, [fontCategory, fontSearch]);
 
   const dims = ASPECT_RATIO_DIMENSIONS[videoStore.aspectRatio];
 
@@ -99,7 +127,7 @@ export const VideoEditorPage = observer(function VideoEditorPage() {
     const { width, height } = dims;
     ctx.save();
     ctx.clearRect(0, 0, width, height);
-    ctx.fillStyle = '#090b12';
+    ctx.fillStyle = '#0f172a';
     ctx.fillRect(0, 0, width, height);
 
     const { clip, index, localTime, progress } = videoStore.getActiveClipAt(timeSec);
@@ -167,7 +195,7 @@ export const VideoEditorPage = observer(function VideoEditorPage() {
       ctx.filter = 'none';
       const grad = ctx.createLinearGradient(0, height * 0.35, 0, height);
       grad.addColorStop(0, 'rgba(0,0,0,0.08)');
-      grad.addColorStop(1, 'rgba(0,0,0,0.68)');
+      grad.addColorStop(1, 'rgba(0,0,0,0.62)');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, width, height);
 
@@ -178,23 +206,85 @@ export const VideoEditorPage = observer(function VideoEditorPage() {
             ? height * 0.74
             : height * 0.48;
 
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillStyle = clip.textColor || '#ffffff';
-      ctx.shadowColor = 'rgba(0,0,0,0.55)';
-      ctx.shadowBlur = 22;
+      const align = clip.textAlign ?? 'center';
+      const anchorX =
+        align === 'left'
+          ? width * 0.08
+          : align === 'right'
+            ? width * 0.92
+            : width / 2;
+      const fontName = clip.fontFamily ?? 'Outfit';
+      const fontFamilyCss = getFontCssFamily(fontName);
+      const fontWeight = clip.fontWeight ?? '800';
+      const fontStyle = clip.fontStyle ?? 'normal';
+      const titleText = clip.textUppercase ? clip.title.toUpperCase() : clip.title;
+      const strokeW = clip.textStrokeWidth ?? 0;
 
-      if (clip.title) {
-        ctx.font = `800 ${clip.fontSize}px "Outfit", "DM Sans", sans-serif`;
-        ctx.fillText(clip.title, width / 2, textY, width * 0.88);
+      ctx.textAlign = align;
+      ctx.textBaseline = 'middle';
+      if ('letterSpacing' in ctx) {
+        (ctx as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing =
+          `${clip.letterSpacing ?? 0}px`;
       }
+
+      const useShadow = clip.textShadow !== false;
+      if (useShadow) {
+        ctx.shadowColor = 'rgba(0,0,0,0.55)';
+        ctx.shadowBlur = 22;
+      } else {
+        ctx.shadowBlur = 0;
+      }
+
+      if (titleText) {
+        ctx.font = `${fontStyle} ${fontWeight} ${clip.fontSize}px ${fontFamilyCss}`;
+        if (clip.textBgEnabled) {
+          const m = ctx.measureText(titleText);
+          const boxW = Math.min(width * 0.92, m.width + 44);
+          const boxH = clip.fontSize * 1.32;
+          const bx =
+            align === 'left'
+              ? anchorX - 20
+              : align === 'right'
+                ? anchorX - boxW + 20
+                : anchorX - boxW / 2;
+          ctx.save();
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = clip.textBgColor || '#252b42';
+          ctx.beginPath();
+          ctx.roundRect(bx, textY - boxH / 2, boxW, boxH, 16);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        if (strokeW > 0) {
+          ctx.lineWidth = strokeW * 2;
+          ctx.lineJoin = 'round';
+          ctx.strokeStyle = clip.textStrokeColor || '#111827';
+          ctx.strokeText(titleText, anchorX, textY, width * 0.88);
+        }
+        ctx.fillStyle = clip.textColor || '#ffffff';
+        ctx.fillText(titleText, anchorX, textY, width * 0.88);
+      }
+
       if (clip.subtitle) {
-        ctx.font = `500 ${Math.round(clip.fontSize * 0.46)}px "DM Sans", sans-serif`;
+        const subOffset = clip.textBgEnabled ? clip.fontSize * 1.16 : clip.fontSize * 0.9;
+        ctx.font = `500 ${Math.round(clip.fontSize * 0.44)}px "DM Sans", sans-serif`;
         ctx.globalAlpha = alpha * 0.92;
+        if (strokeW > 0) {
+          ctx.lineWidth = Math.max(1.5, strokeW);
+          ctx.strokeStyle = clip.textStrokeColor || '#111827';
+          ctx.strokeText(
+            clip.subtitle,
+            anchorX,
+            textY + subOffset,
+            width * 0.82,
+          );
+        }
+        ctx.fillStyle = clip.textColor || '#ffffff';
         ctx.fillText(
           clip.subtitle,
-          width / 2,
-          textY + clip.fontSize * 0.88,
+          anchorX,
+          textY + subOffset,
           width * 0.82,
         );
       }
@@ -219,6 +309,17 @@ export const VideoEditorPage = observer(function VideoEditorPage() {
     videoStore.selectedClip?.textPosition,
     videoStore.selectedClip?.textColor,
     videoStore.selectedClip?.fontSize,
+    videoStore.selectedClip?.fontFamily,
+    videoStore.selectedClip?.fontWeight,
+    videoStore.selectedClip?.fontStyle,
+    videoStore.selectedClip?.textAlign,
+    videoStore.selectedClip?.letterSpacing,
+    videoStore.selectedClip?.textUppercase,
+    videoStore.selectedClip?.textBgEnabled,
+    videoStore.selectedClip?.textBgColor,
+    videoStore.selectedClip?.textStrokeWidth,
+    videoStore.selectedClip?.textStrokeColor,
+    videoStore.selectedClip?.textShadow,
     videoStore.selectedClip?.durationSec,
     videoStore.selectedClipId,
   ]);
@@ -538,9 +639,10 @@ export const VideoEditorPage = observer(function VideoEditorPage() {
 
           {videoStore.activeTab === 'text' && selectedClip && (
             <>
-              <h2>Text Overlay</h2>
+              <h2>Text &amp; Fonts</h2>
               <p className={styles.panelHint}>
-                Customize titles &amp; subtitles for the selected scene.
+                Style scene captions with {FONT_OPTIONS.length} InShot &amp;
+                Google fonts, sizes, outlines, and highlight pills.
               </p>
 
               <div className={styles.field}>
@@ -567,6 +669,185 @@ export const VideoEditorPage = observer(function VideoEditorPage() {
                 />
               </div>
 
+              <div className={styles.subSectionTitle}>
+                Fonts ({FONT_OPTIONS.length})
+              </div>
+
+              <div className={styles.field}>
+                <input
+                  type="search"
+                  placeholder="Search fonts (Anton, Pacifico, Playfair...)"
+                  value={fontSearch}
+                  onChange={(e) => setFontSearch(e.target.value)}
+                  aria-label="Search video fonts"
+                />
+              </div>
+
+              <div className={styles.chipRow}>
+                {FONT_CATEGORIES.map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    className={`${styles.chip} ${
+                      fontCategory === cat ? styles.chipActive : ''
+                    }`}
+                    onClick={() => setFontCategory(cat)}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
+
+              <div className={styles.fontListScroll}>
+                {filteredFonts.map((font) => (
+                  <button
+                    key={font.name}
+                    type="button"
+                    className={`${styles.fontCard} ${
+                      (selectedClip.fontFamily ?? 'Outfit') === font.name
+                        ? styles.fontCardActive
+                        : ''
+                    }`}
+                    onClick={() => {
+                      videoStore.updateSelectedClip({ fontFamily: font.name });
+                      void ensureFontLoaded(font.name).then(() =>
+                        drawFrame(videoStore.currentTime),
+                      );
+                    }}
+                  >
+                    <span
+                      className={styles.fontCardPreview}
+                      style={{ fontFamily: getFontCssFamily(font.name) }}
+                    >
+                      {font.name}
+                    </span>
+                    <span className={styles.fontCardMeta}>
+                      {font.badge ?? font.category}
+                    </span>
+                  </button>
+                ))}
+              </div>
+
+              <div className={styles.subSectionTitle}>Size &amp; Format</div>
+
+              <div className={styles.field}>
+                <label>
+                  <span>Font Size</span>
+                  <strong>{selectedClip.fontSize}px</strong>
+                </label>
+                <input
+                  type="range"
+                  min={18}
+                  max={140}
+                  value={selectedClip.fontSize}
+                  onChange={(e) =>
+                    videoStore.updateSelectedClip({
+                      fontSize: Number(e.target.value),
+                    })
+                  }
+                />
+              </div>
+
+              <div className={styles.field}>
+                <label>
+                  <span>Letter Spacing</span>
+                  <strong>{selectedClip.letterSpacing ?? 0}px</strong>
+                </label>
+                <input
+                  type="range"
+                  min={-2}
+                  max={18}
+                  step={0.5}
+                  value={selectedClip.letterSpacing ?? 0}
+                  onChange={(e) =>
+                    videoStore.updateSelectedClip({
+                      letterSpacing: Number(e.target.value),
+                    })
+                  }
+                />
+              </div>
+
+              <div className={styles.row3} style={{ marginBottom: 10 }}>
+                <button
+                  type="button"
+                  className={`${styles.toggleChip} ${
+                    (selectedClip.fontWeight ?? '800') !== '400'
+                      ? styles.toggleChipActive
+                      : ''
+                  }`}
+                  onClick={() =>
+                    videoStore.updateSelectedClip({
+                      fontWeight:
+                        (selectedClip.fontWeight ?? '800') === '400'
+                          ? '800'
+                          : '400',
+                    })
+                  }
+                  title="Bold"
+                >
+                  <Bold size={13} />
+                </button>
+                <button
+                  type="button"
+                  className={`${styles.toggleChip} ${
+                    selectedClip.fontStyle === 'italic'
+                      ? styles.toggleChipActive
+                      : ''
+                  }`}
+                  onClick={() =>
+                    videoStore.updateSelectedClip({
+                      fontStyle:
+                        selectedClip.fontStyle === 'italic'
+                          ? 'normal'
+                          : 'italic',
+                    })
+                  }
+                  title="Italic"
+                >
+                  <Italic size={13} />
+                </button>
+                <button
+                  type="button"
+                  className={`${styles.toggleChip} ${
+                    selectedClip.textUppercase ? styles.toggleChipActive : ''
+                  }`}
+                  onClick={() =>
+                    videoStore.updateSelectedClip({
+                      textUppercase: !selectedClip.textUppercase,
+                    })
+                  }
+                  title="Uppercase"
+                >
+                  AA
+                </button>
+              </div>
+
+              <div className={styles.row3} style={{ marginBottom: 12 }}>
+                {(['left', 'center', 'right'] as const).map((al) => (
+                  <button
+                    key={al}
+                    type="button"
+                    className={`${styles.toggleChip} ${
+                      (selectedClip.textAlign ?? 'center') === al
+                        ? styles.toggleChipActive
+                        : ''
+                    }`}
+                    onClick={() =>
+                      videoStore.updateSelectedClip({ textAlign: al })
+                    }
+                    title={`Align ${al}`}
+                  >
+                    {al === 'left' ? (
+                      <AlignLeft size={13} />
+                    ) : al === 'center' ? (
+                      <AlignCenter size={13} />
+                    ) : (
+                      <AlignRight size={13} />
+                    )}
+                  </button>
+                ))}
+              </div>
+
               <div className={styles.field}>
                 <label htmlFor="clipPos">Position</label>
                 <select
@@ -585,24 +866,6 @@ export const VideoEditorPage = observer(function VideoEditorPage() {
               </div>
 
               <div className={styles.field}>
-                <label>
-                  <span>Font Size</span>
-                  <strong>{selectedClip.fontSize}px</strong>
-                </label>
-                <input
-                  type="range"
-                  min={24}
-                  max={84}
-                  value={selectedClip.fontSize}
-                  onChange={(e) =>
-                    videoStore.updateSelectedClip({
-                      fontSize: Number(e.target.value),
-                    })
-                  }
-                />
-              </div>
-
-              <div className={styles.field}>
                 <label htmlFor="clipColor">Text Color</label>
                 <input
                   id="clipColor"
@@ -613,6 +876,89 @@ export const VideoEditorPage = observer(function VideoEditorPage() {
                   }
                 />
               </div>
+
+              <div className={styles.field}>
+                <label>
+                  <span>Text Outline</span>
+                  <strong>{selectedClip.textStrokeWidth ?? 0}px</strong>
+                </label>
+                <input
+                  type="range"
+                  min={0}
+                  max={8}
+                  step={0.5}
+                  value={selectedClip.textStrokeWidth ?? 0}
+                  onChange={(e) =>
+                    videoStore.updateSelectedClip({
+                      textStrokeWidth: Number(e.target.value),
+                    })
+                  }
+                />
+              </div>
+
+              {(selectedClip.textStrokeWidth ?? 0) > 0 && (
+                <div className={styles.field}>
+                  <label htmlFor="clipStrokeColor">Outline Color</label>
+                  <input
+                    id="clipStrokeColor"
+                    type="color"
+                    value={selectedClip.textStrokeColor ?? '#111827'}
+                    onChange={(e) =>
+                      videoStore.updateSelectedClip({
+                        textStrokeColor: e.target.value,
+                      })
+                    }
+                  />
+                </div>
+              )}
+
+              <div className={styles.row2}>
+                <button
+                  type="button"
+                  className={`${styles.toggleChip} ${
+                    selectedClip.textBgEnabled ? styles.toggleChipActive : ''
+                  }`}
+                  onClick={() =>
+                    videoStore.updateSelectedClip({
+                      textBgEnabled: !selectedClip.textBgEnabled,
+                      textBgColor: selectedClip.textBgColor ?? '#252b42',
+                    })
+                  }
+                >
+                  BG Box
+                </button>
+                <button
+                  type="button"
+                  className={`${styles.toggleChip} ${
+                    selectedClip.textShadow !== false
+                      ? styles.toggleChipActive
+                      : ''
+                  }`}
+                  onClick={() =>
+                    videoStore.updateSelectedClip({
+                      textShadow: selectedClip.textShadow === false,
+                    })
+                  }
+                >
+                  Shadow
+                </button>
+              </div>
+
+              {selectedClip.textBgEnabled && (
+                <div className={styles.field} style={{ marginTop: 10 }}>
+                  <label htmlFor="clipBgColor">Caption Box Color</label>
+                  <input
+                    id="clipBgColor"
+                    type="color"
+                    value={selectedClip.textBgColor ?? '#252b42'}
+                    onChange={(e) =>
+                      videoStore.updateSelectedClip({
+                        textBgColor: e.target.value,
+                      })
+                    }
+                  />
+                </div>
+              )}
             </>
           )}
 
@@ -703,7 +1049,7 @@ export const VideoEditorPage = observer(function VideoEditorPage() {
                   onClick={() => videoStore.setAudioTrack(track.id)}
                 >
                   <span>{track.label}</span>
-                  <small style={{ color: '#9aa0bd' }}>{track.bpm}</small>
+                  <small className={styles.audioBpm}>{track.bpm}</small>
                 </button>
               ))}
 
@@ -783,8 +1129,8 @@ export const VideoEditorPage = observer(function VideoEditorPage() {
           </div>
 
           <div className={styles.transportRight}>
-            <span style={{ fontSize: 11, color: '#9aa0bd' }}>
-              Audio: <strong style={{ color: '#fbcfe8' }}>{videoStore.audioTrack}</strong>
+            <span className={styles.audioStatus}>
+              Audio: <strong>{videoStore.audioTrack}</strong>
             </span>
           </div>
         </div>

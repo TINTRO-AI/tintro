@@ -20,14 +20,26 @@ export type BlendMode =
   | 'lighten'
   | 'difference';
 
-export type FontFamily =
-  | 'DM Sans'
-  | 'Poppins'
-  | 'Arial'
-  | 'Georgia'
-  | 'Playfair Display';
+export type FontFamily = string;
 
-export type FontSizeOption = 16 | 20 | 24 | 32 | 40 | 48 | 64 | 80;
+export type FontSizeOption =
+  | 12
+  | 16
+  | 20
+  | 24
+  | 28
+  | 32
+  | 40
+  | 48
+  | 56
+  | 64
+  | 72
+  | 80
+  | 96
+  | 120;
+
+export type TextTransformMode = 'none' | 'uppercase' | 'lowercase' | 'capitalize';
+export type TextDecorationMode = 'none' | 'underline' | 'line-through';
 
 export type EditorPanelId =
   | 'templates'
@@ -49,7 +61,11 @@ export interface ImageFilters {
   sepia: number; // 0-100 (%)
   grayscale: number; // 0-100 (%)
   hueRotate: number; // -180 to 180 (deg)
-  blur: number; // 0-16 (px)
+  blur: number; // 0-20 (px)
+  invert?: number; // 0-100 (%)
+  vignette?: number; // 0-100 (%)
+  temperature?: number; // -50 (cool) to 50 (warm)
+  fade?: number; // 0-100 (%)
 }
 
 export const DEFAULT_IMAGE_FILTERS: ImageFilters = {
@@ -60,6 +76,10 @@ export const DEFAULT_IMAGE_FILTERS: ImageFilters = {
   grayscale: 0,
   hueRotate: 0,
   blur: 0,
+  invert: 0,
+  vignette: 0,
+  temperature: 0,
+  fade: 0,
 };
 
 export interface BaseCanvasElement {
@@ -91,6 +111,13 @@ export interface TextCanvasElement extends BaseCanvasElement {
   color: string;
   textAlign: TextAlign;
   lineHeight: number;
+  letterSpacing?: number; // px (-4 to 24)
+  textTransform?: TextTransformMode;
+  textDecoration?: TextDecorationMode;
+  textBgEnabled?: boolean;
+  textBgColor?: string;
+  textStrokeWidth?: number; // px (0 to 8)
+  textStrokeColor?: string;
 }
 
 export interface ShapeCanvasElement extends BaseCanvasElement {
@@ -105,6 +132,9 @@ export interface ImageCanvasElement extends BaseCanvasElement {
   filters?: ImageFilters;
   filterPreset?: string;
   borderRadius?: number;
+  borderWidth?: number;
+  borderColor?: string;
+  objectFit?: 'cover' | 'contain';
 }
 
 export type CanvasElement =

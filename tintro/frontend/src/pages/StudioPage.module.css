@@ -1,12 +1,13 @@
 .editorShell {
-  --purple: #7866ed;
-  --purple-dark: #6653dc;
-  --purple-pale: #f0edff;
-  --ink: #25243a;
-  --muted: #85849a;
-  --line: #e9e8f0;
+  --purple: #6c8cff;
+  --purple-dark: #5578eb;
+  --purple-pale: #eef2ff;
+  --secondary: #8f6bff;
+  --ink: #252b42;
+  --muted: #7d8499;
+  --line: #e8ebf3;
   --panel: #ffffff;
-  --workspace: #f4f4f8;
+  --workspace: #f5f7fb;
 
   min-height: 100vh;
   height: 100vh;
@@ -566,7 +567,7 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  background: #f1f1f6;
+  background: #eef1f8;
 }
 
 .stageTopline {
@@ -576,7 +577,7 @@
   justify-content: space-between;
   align-items: center;
   padding: 0 20px;
-  color: #7c7a90;
+  color: #7d8499;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.6px;
@@ -584,9 +585,9 @@
 
 .stackBadge {
   font-size: 10px;
-  font-weight: 600;
-  color: #6b5be2;
-  background: #eae6ff;
+  font-weight: 700;
+  color: #4666c7;
+  background: #e4ecff;
   padding: 4px 10px;
   border-radius: 999px;
   letter-spacing: 0.2px;
@@ -1221,3 +1222,172 @@
     gap: 0;
   }
 }
+
+/* PRO FONT PICKER & TYPOGRAPHY CONTROLS */
+.subSectionTitle {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: #7d8499;
+  margin: 16px 0 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.fontSearchInput {
+  width: 100%;
+  height: 34px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0 10px;
+  background: #fafbff;
+  color: var(--ink);
+  font-size: 12px;
+  margin-bottom: 8px;
+  outline: none;
+}
+
+.fontSearchInput:focus {
+  border-color: var(--purple);
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(108, 140, 255, 0.14);
+}
+
+.fontListScroll {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 280px;
+  overflow-y: auto;
+  padding-right: 3px;
+}
+
+.fontCard {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #ffffff;
+  color: var(--ink);
+  padding: 8px 10px;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.fontCard:hover {
+  border-color: #cbd5ff;
+  background: #f6f8ff;
+}
+
+.fontCardActive {
+  border-color: var(--purple);
+  background: #eef2ff;
+  color: #4666c7;
+}
+
+.fontCardPreview {
+  font-size: 15px;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fontCardMeta {
+  font-size: 9px;
+  font-weight: 700;
+  color: #7d8499;
+  background: #f5f7fb;
+  padding: 2px 6px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.sizeStepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  overflow: hidden;
+  background: #ffffff;
+  height: 32px;
+}
+
+.sizeStepper button {
+  width: 24px;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: #606982;
+  display: inline-grid;
+  place-items: center;
+}
+
+.sizeStepper button:hover {
+  background: #eef2ff;
+  color: var(--purple);
+}
+
+.sizeStepper input {
+  width: 38px;
+  height: 100%;
+  border: 0;
+  outline: none;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+  background: transparent;
+}
+
+.toggleChipRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  margin-top: 8px;
+}
+
+.toggleChip {
+  height: 32px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #ffffff;
+  color: #606982;
+  font-size: 11px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.toggleChipActive {
+  background: #eef2ff;
+  border-color: var(--purple);
+  color: #4666c7;
+}
+
+.colorMiniRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 11px;
+  color: #606982;
+}
+
+.colorMiniRow input[type='color'] {
+  width: 44px;
+  height: 28px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 2px;
+  background: #ffffff;
+  cursor: pointer;
+}
+
