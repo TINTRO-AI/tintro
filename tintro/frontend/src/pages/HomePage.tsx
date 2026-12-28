@@ -5,6 +5,7 @@ import {
   ArrowRight,
   Compass,
   Crown,
+  Film,
   Folder,
   Heart,
   Home,
@@ -12,6 +13,7 @@ import {
   Plus,
   Search,
   Settings,
+  SlidersHorizontal,
   Sparkles,
   User,
   Users,
@@ -263,6 +265,47 @@ export const HomePage = observer(function HomePage() {
                 <img key={img.alt} src={img.src} alt={img.alt} />
               ))}
             </div>
+          </section>
+
+          <section className={styles.suiteGrid} aria-label="Creative Suite tools">
+            <Link to="/studio" className={styles.suiteCard}>
+              <span
+                className={styles.suiteIcon}
+                style={{ background: 'linear-gradient(135deg, #7866ed, #a78bfa)' }}
+              >
+                <Sparkles size={20} />
+              </span>
+              <div>
+                <strong>Design Studio</strong>
+                <span>Templates, vector shapes, freehand brush &amp; layers</span>
+              </div>
+            </Link>
+
+            <Link to="/studio?panel=adjust" className={styles.suiteCard}>
+              <span
+                className={styles.suiteIcon}
+                style={{ background: 'linear-gradient(135deg, #0ea5e9, #6366f1)' }}
+              >
+                <SlidersHorizontal size={20} />
+              </span>
+              <div>
+                <strong>Photo Editor</strong>
+                <span>Photoshop filters, tone sliders, blur &amp; blend modes</span>
+              </div>
+            </Link>
+
+            <Link to="/video" className={styles.suiteCard}>
+              <span
+                className={styles.suiteIcon}
+                style={{ background: 'linear-gradient(135deg, #f43f5e, #fb923c)' }}
+              >
+                <Film size={20} />
+              </span>
+              <div>
+                <strong>Video Maker</strong>
+                <span>InShot-style timeline, transitions, beats &amp; WebM export</span>
+              </div>
+            </Link>
           </section>
 
           <section className={styles.categories}>

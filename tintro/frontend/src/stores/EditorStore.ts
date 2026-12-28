@@ -1,39 +1,53 @@
 import { makeAutoObservable, toJS } from 'mobx';
 import { clonePresetElements } from '../data/templates';
 import { createAutosaveStream } from '../streams/reactiveStreams';
-import type {
-  CanvasElement,
-  DesignSnapshot,
-  EditorPanelId,
-  FontFamily,
-  SavedDesignPayload,
-  SaveStatus,
-  ShapeKind,
-  TextAlign,
-  TextCanvasElement,
+import {
+  DEFAULT_IMAGE_FILTERS,
+  type BlendMode,
+  type CanvasElement,
+  type DesignSnapshot,
+  type EditorPanelId,
+  type FontFamily,
+  type ImageCanvasElement,
+  type ImageFilters,
+  type SavedDesignPayload,
+  type SaveStatus,
+  type ShapeKind,
+  type TextAlign,
+  type TextCanvasElement,
 } from '../types/design';
+import { PHOTO_FILTER_PRESETS } from '../utils/filters';
 
-const STORAGE_KEY = 'tintroStudioDesignV3_TS';
+const STORAGE_KEY = 'tintroStudioDesignV4_Suite';
 const MAX_HISTORY = 60;
 
 export const CANVAS_WIDTH = 1080;
 export const CANVAS_HEIGHT = 700;
 
 function cloneElements(elements: CanvasElement[]): CanvasElement[] {
-  return elements.map((el) => ({ ...toJS(el) }));
+  return elements.map((el) => {
+    const raw = toJS(el);
+    if (raw.type === 'image' && raw.filters) {
+      return { ...raw, filters: { ...raw.filters } };
+    }
+    return { ...raw };
+  });
 }
 
 export class EditorStore {
   designName = 'Untitled design';
-  background = '#ffffff';
+  background = '#f3efff';
   showGrid = false;
-  zoom = 80;
+  zoom = 70;
   activePanel: EditorPanelId = 'templates';
   mobilePanelOpen = false;
   elements: CanvasElement[] = [];
   selectedId: string | null = null;
   editingTextId: string | null = null;
   shapeColor = '#8b78f6';
+  brushActive = false;
+  brushColor = '#7866ed';
+  brushSize = 10;
   saveStatus: SaveStatus = 'saved';
   toastMessage: string | null = null;
 
@@ -49,7 +63,6 @@ export class EditorStore {
     this.autosaveStream = createAutosaveStream(() => this.saveNow(false), 650);
     const restored = this.loadFromStorage();
     if (!restored) {
-      // Seed the studio with Tintro's Creative Showcase starter so first impression shines.
       this.applyPreset('creative-portfolio', false);
     } else {
       this.pushSnapshot(false);
@@ -69,6 +82,11 @@ export class EditorStore {
   get selectedTextElement(): TextCanvasElement | null {
     const el = this.selectedElement;
     return el && el.type === 'text' ? el : null;
+  }
+
+  get selectedImageElement(): ImageCanvasElement | null {
+    const el = this.selectedElement;
+    return el && el.type === 'image' ? el : null;
   }
 
   get sortedLayersDescending(): CanvasElement[] {
@@ -111,9 +129,30 @@ export class EditorStore {
 
   setPanel(panel: EditorPanelId): void {
     this.activePanel = panel;
+    this.brushActive = panel === 'draw';
+    if (panel === 'adjust' && !this.selectedImageElement) {
+      const firstImg = [...this.elements]
+        .sort((a, b) => b.zIndex - a.zIndex)
+        .find((el) => el.type === 'image');
+      if (firstImg) {
+        this.selectedId = firstImg.id;
+      }
+    }
     if (window.innerWidth <= 760) {
       this.mobilePanelOpen = true;
     }
+  }
+
+  setBrushColor(color: string): void {
+    this.brushColor = color;
+  }
+
+  setBrushSize(size: number): void {
+    this.brushSize = Math.max(2, Math.min(48, size));
+  }
+
+  setBrushActive(active: boolean): void {
+    this.brushActive = active;
   }
 
   closeMobilePanel(): void {
@@ -229,6 +268,9 @@ export class EditorStore {
       opacity: 1,
       zIndex: this.maxZIndex + 1,
       locked: false,
+      visible: true,
+      rotation: 0,
+      blendMode: 'normal',
       fontFamily: 'DM Sans',
       fontSize: cfg.fontSize,
       fontWeight: cfg.fontWeight,
@@ -243,50 +285,174 @@ export class EditorStore {
   }
 
   addShape(shape: ShapeKind): void {
-    const dimensions =
-      shape === 'circle'
-        ? { width: 150, height: 150, label: 'Circle' }
-        : shape === 'line'
-          ? { width: 220, height: 6, label: 'Line' }
-          : { width: 180, height: 130, label: 'Rectangle' };
-
+    const dims: Record<ShapeKind, { width: number; height: number; label: string }> = {
+      rectangle: { width: 180, height: 130, label: 'Rectangle' },
+      rounded: { width: 200, height: 130, label: 'Rounded Card' },
+      circle: { width: 150, height: 150, label: 'Circle' },
+      line: { width: 220, height: 6, label: 'Line' },
+      triangle: { width: 150, height: 140, label: 'Triangle' },
+      star: { width: 140, height: 140, label: 'Star' },
+      diamond: { width: 140, height: 140, label: 'Diamond' },
+    };
+    const cfg = dims[shape];
     const element: CanvasElement = {
       id: this.nextId('shp'),
       type: 'shape',
       shape,
-      label: dimensions.label,
+      label: cfg.label,
       color: this.shapeColor,
       x: 380,
       y: 250,
-      width: dimensions.width,
-      height: dimensions.height,
+      width: cfg.width,
+      height: cfg.height,
       opacity: 1,
       zIndex: this.maxZIndex + 1,
       locked: false,
+      visible: true,
+      rotation: 0,
+      blendMode: 'normal',
     };
     this.elements.push(element);
     this.selectedId = element.id;
     this.pushSnapshot();
   }
 
-  addImage(label: string, src: string): void {
-    const element: CanvasElement = {
+  addImage(label: string, src: string, options?: { x?: number; y?: number; width?: number; height?: number; borderRadius?: number }): void {
+    const element: ImageCanvasElement = {
       id: this.nextId('img'),
       type: 'image',
       label,
       src,
-      x: 360,
-      y: 230,
-      width: 360,
-      height: 240,
+      x: options?.x ?? 360,
+      y: options?.y ?? 230,
+      width: options?.width ?? 360,
+      height: options?.height ?? 240,
       opacity: 1,
       zIndex: this.maxZIndex + 1,
       locked: false,
+      visible: true,
+      rotation: 0,
+      blendMode: 'normal',
+      borderRadius: options?.borderRadius ?? 10,
+      filters: { ...DEFAULT_IMAGE_FILTERS },
+      filterPreset: 'original',
     };
     this.elements.push(element);
     this.selectedId = element.id;
     this.pushSnapshot();
-    this.showToast('Image added to your canvas');
+    this.showToast(`Added "${label}"`);
+  }
+
+  updateImageFilters(patch: Partial<ImageFilters>, commit = false): void {
+    const el = this.selectedImageElement;
+    if (!el) return;
+    el.filters = { ...(el.filters ?? DEFAULT_IMAGE_FILTERS), ...patch };
+    el.filterPreset = 'custom';
+    if (commit) this.pushSnapshot();
+    else this.scheduleSave();
+  }
+
+  applyFilterPreset(presetId: string): void {
+    const el = this.selectedImageElement;
+    if (!el) {
+      this.showToast('Select an image layer first.');
+      return;
+    }
+    const preset = PHOTO_FILTER_PRESETS.find((p) => p.id === presetId);
+    if (!preset) return;
+    el.filters = { ...preset.filters };
+    el.filterPreset = preset.id;
+    this.pushSnapshot();
+    this.showToast(`Applied ${preset.name} filter`);
+  }
+
+  resetImageFilters(): void {
+    const el = this.selectedImageElement;
+    if (!el) return;
+    el.filters = { ...DEFAULT_IMAGE_FILTERS };
+    el.filterPreset = 'original';
+    el.borderRadius = 10;
+    el.rotation = 0;
+    el.flipX = false;
+    el.flipY = false;
+    el.blendMode = 'normal';
+    el.shadow = false;
+    this.pushSnapshot();
+    this.showToast('Image adjustments reset');
+  }
+
+  setBorderRadius(radius: number, commit = false): void {
+    const el = this.selectedImageElement;
+    if (!el) return;
+    el.borderRadius = Math.max(0, Math.min(180, radius));
+    if (commit) this.pushSnapshot();
+    else this.scheduleSave();
+  }
+
+  setRotation(degrees: number, commit = false): void {
+    const el = this.selectedElement;
+    if (!el) return;
+    el.rotation = Math.max(-180, Math.min(180, degrees));
+    if (commit) this.pushSnapshot();
+    else this.scheduleSave();
+  }
+
+  setBlendMode(mode: BlendMode): void {
+    const el = this.selectedElement;
+    if (!el) return;
+    el.blendMode = mode;
+    this.pushSnapshot();
+  }
+
+  toggleShadow(): void {
+    const el = this.selectedElement;
+    if (!el) return;
+    el.shadow = !el.shadow;
+    this.pushSnapshot();
+  }
+
+  toggleFlipX(): void {
+    const el = this.selectedElement;
+    if (!el) return;
+    el.flipX = !el.flipX;
+    this.pushSnapshot();
+  }
+
+  toggleFlipY(): void {
+    const el = this.selectedElement;
+    if (!el) return;
+    el.flipY = !el.flipY;
+    this.pushSnapshot();
+  }
+
+  toggleVisibility(id: string): void {
+    const el = this.elements.find((item) => item.id === id);
+    if (!el) return;
+    el.visible = el.visible === false ? true : false;
+    this.pushSnapshot();
+  }
+
+  duplicateSelected(): void {
+    const el = this.selectedElement;
+    if (!el) {
+      this.showToast('Select an element first.');
+      return;
+    }
+    const raw = toJS(el);
+    const copy: CanvasElement = {
+      ...raw,
+      id: this.nextId(raw.type === 'text' ? 'txt' : raw.type === 'image' ? 'img' : 'shp'),
+      label: `${raw.label} Copy`,
+      x: Math.min(CANVAS_WIDTH - raw.width, raw.x + 28),
+      y: Math.min(CANVAS_HEIGHT - raw.height, raw.y + 28),
+      zIndex: this.maxZIndex + 1,
+      locked: false,
+      ...(raw.type === 'image' && raw.filters ? { filters: { ...raw.filters } } : {}),
+    } as CanvasElement;
+    this.elements.push(copy);
+    this.selectedId = copy.id;
+    this.pushSnapshot();
+    this.showToast('Layer duplicated');
   }
 
   updateElementBounds(

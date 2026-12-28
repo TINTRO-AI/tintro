@@ -960,3 +960,261 @@
     padding: 16px;
   }
 }
+
+/* SUITE MODE SWITCHER */
+.modeSwitcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 10px;
+  background: #f2f1f8;
+  border: 1px solid var(--line);
+}
+
+.modeLink {
+  height: 30px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #63607a;
+  font-size: 11px;
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.modeLink:hover {
+  color: var(--purple);
+}
+
+.modeLinkActive {
+  background: #ffffff;
+  color: var(--purple);
+  box-shadow: 0 2px 6px rgba(36, 32, 59, 0.08);
+}
+
+/* PRESET CATEGORY CHIPS */
+.chipRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.chip {
+  border: 1px solid var(--line);
+  background: #faf9ff;
+  color: #67647d;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.chipActive {
+  background: var(--purple);
+  border-color: var(--purple);
+  color: #ffffff;
+}
+
+/* EXPANDED SHAPES */
+.shapeSvg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.roundedPreview {
+  border-radius: 9px;
+}
+
+.trianglePreview {
+  width: 0;
+  height: 0;
+  background: transparent;
+  border-left: 16px solid transparent;
+  border-right: 16px solid transparent;
+  border-bottom: 26px solid #a99af8;
+}
+
+.diamondPreview {
+  width: 24px;
+  height: 24px;
+  transform: rotate(45deg);
+  border-radius: 3px;
+}
+
+.starPreview {
+  width: 28px;
+  height: 28px;
+  background: #a99af8;
+  clip-path: polygon(
+    50% 0%,
+    62% 35%,
+    98% 35%,
+    68% 57%,
+    79% 91%,
+    50% 70%,
+    21% 91%,
+    32% 57%,
+    2% 35%,
+    38% 35%
+  );
+}
+
+/* PHOTOSHOP ADJUST & FILTERS */
+.filterGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.filterCard {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 6px;
+  background: #ffffff;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 600;
+  color: #5b596e;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.filterCard:hover {
+  border-color: #c2b8ff;
+  transform: translateY(-1px);
+}
+
+.filterCardActive {
+  border-color: var(--purple);
+  background: var(--purple-pale);
+  color: var(--purple);
+}
+
+.filterSwatch {
+  display: block;
+  height: 30px;
+  border-radius: 6px;
+  margin-bottom: 5px;
+}
+
+.adjustSliderRow {
+  margin-bottom: 10px;
+}
+
+.adjustSliderRow label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #5e5b73;
+  margin-bottom: 4px;
+}
+
+.adjustSliderRow input[type='range'] {
+  width: 100%;
+  accent-color: var(--purple);
+}
+
+.quickRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  margin-top: 8px;
+}
+
+.compactSelect {
+  width: 100%;
+  height: 34px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0 9px;
+  background: #ffffff;
+  color: #4f4d62;
+  font-size: 11px;
+}
+
+/* DRAW / BRUSH OVERLAY */
+.brushCanvas {
+  position: absolute;
+  inset: 0;
+  z-index: 999;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.brushBanner {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(37, 36, 58, 0.9);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.swatchRowWrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 8px;
+}
+
+.brushSwatch {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  outline: 1px solid var(--line);
+}
+
+/* LAYER ROW EXTRAS */
+.layerRowWrap {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.layerRowWrap .layerRow {
+  flex: 1;
+  min-width: 0;
+}
+
+.layerEyeBtn {
+  width: 28px;
+  height: 36px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: #fafafa;
+  color: #7c7991;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.layerEyeBtn:hover {
+  background: var(--purple-pale);
+  color: var(--purple);
+}
+
+.layerHidden {
+  opacity: 0.45;
+}
+
+@media (max-width: 980px) {
+  .modeSwitcher {
+    display: none;
+  }
+}
