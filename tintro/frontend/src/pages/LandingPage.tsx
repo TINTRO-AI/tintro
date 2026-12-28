@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { observer } from 'mobx-react-lite';
 import {
   ArrowRight,
   ArrowUp,
@@ -16,6 +17,7 @@ import {
   TESTIMONIALS,
   WHY_FEATURES,
 } from '../data/templates';
+import { useStores } from '../stores/RootStore';
 import { createSearchStream } from '../streams/reactiveStreams';
 import { triggerButtonRipple } from '../components/ripple';
 import type { LandingTemplateCategory } from '../types/design';
@@ -30,8 +32,11 @@ const CATEGORIES: { value: LandingTemplateCategory; label: string }[] = [
   { value: 'love', label: 'Creative' },
 ];
 
-export function LandingPage() {
+export const LandingPage = observer(function LandingPage() {
+  const { workspaceStore } = useStores();
   const navigate = useNavigate();
+  const isSignedIn = Boolean(workspaceStore.user);
+
   const [rawSearch, setRawSearch] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] =
@@ -124,10 +129,10 @@ export function LandingPage() {
             type="button"
             onClick={(e) => {
               triggerButtonRipple(e);
-              navigate('/login');
+              navigate(isSignedIn ? '/home' : '/login');
             }}
           >
-            Sign In
+            {isSignedIn ? 'Open Dashboard' : 'Sign In'}
           </button>
         </nav>
       </header>
@@ -160,7 +165,7 @@ export function LandingPage() {
                 type="button"
                 onClick={(e) => {
                   triggerButtonRipple(e);
-                  navigate('/signup');
+                  navigate(isSignedIn ? '/home' : '/signup');
                 }}
               >
                 Get Started Free
@@ -168,7 +173,7 @@ export function LandingPage() {
               <button
                 className={styles.secondaryBtn}
                 type="button"
-                onClick={() => navigate('/studio')}
+                onClick={() => navigate(isSignedIn ? '/studio' : '/login')}
               >
                 Open Studio Editor
               </button>
@@ -185,7 +190,10 @@ export function LandingPage() {
         </div>
 
         <div className={styles.suiteGrid}>
-          <Link to="/studio" className={styles.suiteCard}>
+          <Link
+            to={isSignedIn ? '/studio' : '/login'}
+            className={styles.suiteCard}
+          >
             <div className={styles.suiteTop}>
               <span
                 className={styles.suiteIcon}
@@ -205,7 +213,10 @@ export function LandingPage() {
             </span>
           </Link>
 
-          <Link to="/studio?panel=adjust" className={styles.suiteCard}>
+          <Link
+            to={isSignedIn ? '/studio?panel=adjust' : '/login'}
+            className={styles.suiteCard}
+          >
             <div className={styles.suiteTop}>
               <span
                 className={styles.suiteIcon}
@@ -225,7 +236,10 @@ export function LandingPage() {
             </span>
           </Link>
 
-          <Link to="/video" className={styles.suiteCard}>
+          <Link
+            to={isSignedIn ? '/video' : '/login'}
+            className={styles.suiteCard}
+          >
             <div className={styles.suiteTop}>
               <span
                 className={styles.suiteIcon}
@@ -332,7 +346,9 @@ export function LandingPage() {
                   type="button"
                   onClick={(e) => {
                     triggerButtonRipple(e);
-                    navigate(`/studio?template=${tpl.id}`);
+                    navigate(
+                      isSignedIn ? `/studio?template=${tpl.id}` : '/login',
+                    );
                   }}
                 >
                   Use Template
@@ -432,7 +448,7 @@ export function LandingPage() {
             type="button"
             onClick={(e) => {
               triggerButtonRipple(e);
-              navigate('/studio');
+              navigate(isSignedIn ? '/home' : '/signup');
             }}
           >
             Get Started Free
@@ -449,6 +465,7 @@ export function LandingPage() {
 
           <nav className={styles.footerLinks} aria-label="Footer navigation">
             <a href="#home">Home</a>
+            <a href="#tools">Tools</a>
             <a href="#templates">Templates</a>
             <a href="#features">Features</a>
             <a href="#contact">Contact</a>
@@ -470,4 +487,4 @@ export function LandingPage() {
       </button>
     </div>
   );
-}
+});
