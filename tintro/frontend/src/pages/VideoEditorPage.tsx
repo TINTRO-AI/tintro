@@ -84,7 +84,6 @@ export const VideoEditorPage = observer(function VideoEditorPage() {
     const cached = imageCacheRef.current.get(src);
     if (cached) return cached;
     const img = new Image();
-    img.crossOrigin = 'anonymous';
     img.src = src;
     imageCacheRef.current.set(src, img);
     return img;
@@ -103,21 +102,25 @@ export const VideoEditorPage = observer(function VideoEditorPage() {
     ctx.fillStyle = '#090b12';
     ctx.fillRect(0, 0, width, height);
 
-    const { clip, localTime, progress } = videoStore.getActiveClipAt(timeSec);
+    const { clip, index, localTime, progress } = videoStore.getActiveClipAt(timeSec);
     if (!clip) {
       ctx.restore();
       return;
     }
 
     // Compute smooth transition transform/alpha for first 0.55s of clip.
+    // Keep opening/paused frames at full visibility so t=0 never looks blank.
     const transDur = 0.55;
-    const tNorm = Math.min(1, localTime / transDur);
+    const skipIntroFade = !videoStore.isPlaying && localTime < 0.08;
+    const tNorm = skipIntroFade || (index === 0 && localTime < 0.08)
+      ? 1
+      : Math.min(1, localTime / transDur);
     let alpha = 1;
     let offsetX = 0;
     let extraZoom = 1;
 
     if (clip.transition === 'fade') {
-      alpha = tNorm;
+      alpha = index === 0 ? Math.max(0.2, tNorm) : tNorm;
     } else if (clip.transition === 'slide-left') {
       offsetX = (1 - tNorm) * width * 0.25;
       alpha = Math.min(1, 0.25 + tNorm * 0.75);
