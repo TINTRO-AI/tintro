@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { observer } from 'mobx-react-lite';
 import { ArrowUp, Search } from 'lucide-react';
 import {
   FAQS,
@@ -9,6 +10,7 @@ import {
   TESTIMONIALS,
   WHY_FEATURES,
 } from '../data/templates';
+import { useStores } from '../stores/RootStore';
 import { createSearchStream } from '../streams/reactiveStreams';
 import { triggerButtonRipple } from '../components/ripple';
 import type { LandingTemplateCategory } from '../types/design';
@@ -23,8 +25,10 @@ const CATEGORIES: { value: LandingTemplateCategory; label: string }[] = [
   { value: 'love', label: 'Creative' },
 ];
 
-export function LandingPage() {
+export const LandingPage = observer(function LandingPage() {
+  const { workspaceStore } = useStores();
   const navigate = useNavigate();
+  const isSignedIn = Boolean(workspaceStore.user);
   const [rawSearch, setRawSearch] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] =
@@ -116,10 +120,10 @@ export function LandingPage() {
             type="button"
             onClick={(e) => {
               triggerButtonRipple(e);
-              navigate('/login');
+              navigate(isSignedIn ? '/home' : '/login');
             }}
           >
-            Sign In
+            {isSignedIn ? 'Open Dashboard' : 'Sign In'}
           </button>
         </nav>
       </header>
@@ -152,7 +156,7 @@ export function LandingPage() {
                 type="button"
                 onClick={(e) => {
                   triggerButtonRipple(e);
-                  navigate('/signup');
+                  navigate(isSignedIn ? '/home' : '/signup');
                 }}
               >
                 Get Started Free
@@ -160,7 +164,7 @@ export function LandingPage() {
               <button
                 className={styles.secondaryBtn}
                 type="button"
-                onClick={() => navigate('/studio')}
+                onClick={() => navigate(isSignedIn ? '/studio' : '/login')}
               >
                 Open Studio Editor
               </button>
@@ -254,7 +258,9 @@ export function LandingPage() {
                   type="button"
                   onClick={(e) => {
                     triggerButtonRipple(e);
-                    navigate(`/studio?template=${tpl.id}`);
+                    navigate(
+                      isSignedIn ? `/studio?template=${tpl.id}` : '/login',
+                    );
                   }}
                 >
                   Use Template
@@ -354,7 +360,7 @@ export function LandingPage() {
             type="button"
             onClick={(e) => {
               triggerButtonRipple(e);
-              navigate('/studio');
+              navigate(isSignedIn ? '/home' : '/signup');
             }}
           >
             Get Started Free
@@ -392,4 +398,4 @@ export function LandingPage() {
       </button>
     </div>
   );
-}
+});
