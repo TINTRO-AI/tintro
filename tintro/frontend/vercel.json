@@ -1,9 +1,8 @@
-
 {
   "rewrites": [
     {
-      "source": "/",
-      "destination": "/html/ui-page.html"
+      "source": "/(.*)",
+      "destination": "/index.html"
     }
   ]
 }
