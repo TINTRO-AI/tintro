@@ -1,0 +1,32 @@
+{
+  "name": "tintro-frontend-react",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Tintro creative design platform rebuilt in Canva's frontend stack: TypeScript, React, MobX, RxJS, and PostCSS.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit -p tsconfig.json && vite build",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "preview": "vite preview --host 127.0.0.1 --port 4173"
+  },
+  "dependencies": {
+    "html2canvas": "^1.4.1",
+    "lucide-react": "^0.469.0",
+    "mobx": "^6.13.5",
+    "mobx-react-lite": "^4.0.9",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^7.1.1",
+    "rxjs": "^7.8.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "@vitejs/plugin-react": "^4.3.4",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.49",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.5"
+  }
+}

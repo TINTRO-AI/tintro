@@ -1,0 +1,637 @@
+import creativePortfolioImg from '../assets/images/creative-portfolio.jpg';
+import minimalDesignerImg from '../assets/images/minimal-designer.jpg';
+import modernAgencyImg from '../assets/images/modern-agency.jpg';
+import templateLoveImg from '../assets/images/template-love.png';
+import templatePresentationImg from '../assets/images/template-presentation.png';
+import templateFoodImg from '../assets/images/template-food.png';
+import heroGirlImg from '../assets/images/hero-girl.png';
+
+import handDragIcon from '../assets/icons/Hand Drag.svg';
+import launchpadIcon from '../assets/icons/Launchpad.svg';
+import secureIcon from '../assets/icons/Secure.svg';
+import formsIcon from '../assets/icons/Google Forms.svg';
+import exportIcon from '../assets/icons/Database Export.svg';
+import cloudIcon from '../assets/icons/Cloud Vulnerability.svg';
+import lowercaseIcon from '../assets/icons/Lowercase.svg';
+import photoEditorIcon from '../assets/icons/Photo Editor.svg';
+import colorModeIcon from '../assets/icons/Color Mode.svg';
+import metamorphoseIcon from '../assets/icons/Metamorphose.svg';
+import submitProgressIcon from '../assets/icons/Submit Progress.svg';
+
+import type {
+  CanvasElement,
+  HomeTemplateItem,
+  LandingTemplateItem,
+  StarterPreset,
+} from '../types/design';
+
+export const HERO_ILLUSTRATION = heroGirlImg;
+
+export const WHY_FEATURES = [
+  { icon: handDragIcon, alt: 'Drag and drop', title: 'Drag & Drop', text: 'Easy customization' },
+  { icon: launchpadIcon, alt: 'Fast performance', title: 'Fast Hosting', text: 'Lightning speed' },
+  { icon: secureIcon, alt: 'Security', title: 'Secure', text: 'Safe & Reliable' },
+  { icon: formsIcon, alt: 'Templates', title: 'Templates', text: 'Ready designs' },
+  { icon: exportIcon, alt: 'Export', title: 'Export', text: 'High quality' },
+  { icon: cloudIcon, alt: 'Cloud storage', title: 'Save Online', text: 'Cloud storage' },
+] as const;
+
+export const HOW_IT_WORKS_STEPS = [
+  { number: '01', icon: lowercaseIcon, alt: 'Text tool', title: 'Text Tool', text: 'Add and customize text with full control.' },
+  { number: '02', icon: photoEditorIcon, alt: 'Photo editor', title: 'Image Upload', text: 'Upload and adjust images instantly.' },
+  { number: '03', icon: colorModeIcon, alt: 'Color picker', title: 'Color Picker', text: 'Select perfect colors for your design.' },
+  { number: '04', icon: metamorphoseIcon, alt: 'Shapes tool', title: 'Shapes', text: 'Add creative shapes and elements.' },
+  { number: '05', icon: submitProgressIcon, alt: 'Download and export', title: 'Download', text: 'Export your final design in seconds.' },
+] as const;
+
+export const LANDING_TEMPLATES: LandingTemplateItem[] = [
+  {
+    id: 'creative-portfolio',
+    title: 'Creative Portfolio',
+    category: 'portfolio',
+    badge: 'Popular',
+    image: creativePortfolioImg,
+    alt: 'Creative portfolio template',
+    subtitle: 'Bold visual storytelling',
+    background: '#17152e',
+  },
+  {
+    id: 'minimal-designer',
+    title: 'Minimal Designer',
+    category: 'portfolio',
+    badge: 'Trending',
+    image: minimalDesignerImg,
+    alt: 'Minimal designer portfolio',
+    subtitle: 'Clean editorial layout',
+    background: '#f6f3ee',
+  },
+  {
+    id: 'modern-agency',
+    title: 'Modern Agency',
+    category: 'agency',
+    badge: 'New',
+    image: modernAgencyImg,
+    alt: 'Modern agency template',
+    subtitle: 'High-impact pitch deck',
+    background: '#f3efff',
+  },
+  {
+    id: 'love-templates',
+    title: 'Love Templates',
+    category: 'love',
+    badge: 'New',
+    image: templateLoveImg,
+    alt: 'Love themed template',
+    subtitle: 'Celebration greeting card',
+    background: '#fff2e8',
+  },
+  {
+    id: 'presentation',
+    title: 'Presentation',
+    category: 'presentation',
+    badge: 'New',
+    image: templatePresentationImg,
+    alt: 'Presentation template',
+    subtitle: 'Workshop & business slides',
+    background: '#eef4ff',
+  },
+  {
+    id: 'food-templates',
+    title: 'Food Templates',
+    category: 'food',
+    badge: 'New',
+    image: templateFoodImg,
+    alt: 'Food template',
+    subtitle: 'Vibrant menu & promo poster',
+    background: '#fff3e8',
+  },
+];
+
+export const HERO_COLLAGE_IMAGES = [
+  { src: creativePortfolioImg, alt: 'Creative poster design' },
+  { src: templatePresentationImg, alt: 'Social media design' },
+  { src: templateFoodImg, alt: 'Presentation design' },
+] as const;
+
+export const HOME_TEMPLATES: HomeTemplateItem[] = [
+  {
+    id: 'creative-poster',
+    title: 'Creative Poster',
+    category: 'posters',
+    label: 'POSTER',
+    image: creativePortfolioImg,
+    alt: 'Creative poster',
+    starterId: 'creative-portfolio',
+  },
+  {
+    id: 'modern-presentation',
+    title: 'Modern Presentation',
+    category: 'presentations',
+    label: 'PRESENTATION',
+    image: templatePresentationImg,
+    alt: 'Modern presentation',
+    starterId: 'presentation',
+  },
+  {
+    id: 'social-media-kit',
+    title: 'Social Media Kit',
+    category: 'social',
+    label: 'SOCIAL MEDIA',
+    image: templateFoodImg,
+    alt: 'Social media template',
+    starterId: 'food-templates',
+  },
+  {
+    id: 'minimal-resume',
+    title: 'Minimal Designer Deck',
+    category: 'resumes',
+    label: 'RESUME',
+    image: minimalDesignerImg,
+    alt: 'Minimal designer layout',
+    starterId: 'minimal-designer',
+  },
+  {
+    id: 'agency-brand-kit',
+    title: 'Agency Brand Kit',
+    category: 'logos',
+    label: 'LOGO & BRAND',
+    image: modernAgencyImg,
+    alt: 'Modern agency brand kit',
+    starterId: 'modern-agency',
+  },
+  {
+    id: 'valentine-card',
+    title: 'Celebration Card',
+    category: 'posters',
+    label: 'CARD',
+    image: templateLoveImg,
+    alt: 'Celebration card design',
+    starterId: 'love-templates',
+  },
+];
+
+export const TESTIMONIALS = [
+  {
+    quote:
+      'Tintro makes it easier to find inspiration and start designing without feeling overwhelmed.',
+    author: 'Creative Explorer',
+    role: 'Student Designer',
+  },
+  {
+    quote:
+      'The template-first approach helps me spend more time creating and less time starting from scratch.',
+    author: 'Design Enthusiast',
+    role: 'Content Creator',
+  },
+  {
+    quote:
+      'A simple place to explore ideas, discover layouts and bring my creative projects to life.',
+    author: 'Digital Creator',
+    role: 'Freelancer',
+  },
+] as const;
+
+export const FAQS = [
+  {
+    question: 'What is Tintro?',
+    answer:
+      'Tintro is a creative platform where users can discover templates and create designs.',
+  },
+  {
+    question: 'Can I customize templates?',
+    answer:
+      'Yes. You can open a template in the editor and customize its text, images, colors and layout.',
+  },
+  {
+    question: 'Can I upload my own images?',
+    answer:
+      'Yes. The design editor lets you upload PNG, JPG, and WEBP images directly from your device.',
+  },
+  {
+    question: 'Can I download my designs?',
+    answer:
+      'Yes. The editor exports your finished 1080 × 700 canvas directly as a high-resolution PNG.',
+  },
+  {
+    question: 'Do I need design experience?',
+    answer:
+      'No. Ready-made templates and simple drag-and-drop editing tools help beginners get started fast.',
+  },
+] as const;
+
+export const BACKGROUND_SWATCHES = [
+  { color: '#ffffff', label: 'White' },
+  { color: '#f3efff', label: 'Lavender' },
+  { color: '#fff2e8', label: 'Peach' },
+  { color: '#e9f7f2', label: 'Mint' },
+  { color: '#20243a', label: 'Dark' },
+] as const;
+
+export const STARTER_PRESETS: StarterPreset[] = [
+  {
+    id: 'creative-portfolio',
+    title: 'Creative Showcase',
+    description: 'Studio hero poster with bold headline and artwork',
+    background: '#f3efff',
+    previewGradient: 'linear-gradient(145deg, #8b78f6, #5d4bd6)',
+    elements: [
+      {
+        type: 'shape',
+        shape: 'circle',
+        label: 'Accent Orb',
+        x: 745,
+        y: -75,
+        width: 390,
+        height: 390,
+        color: '#dcd2ff',
+        opacity: 0.9,
+        zIndex: 1,
+        locked: false,
+      },
+      {
+        type: 'shape',
+        shape: 'circle',
+        label: 'Warm Glow',
+        x: 720,
+        y: 410,
+        width: 290,
+        height: 290,
+        color: '#ffe09b',
+        opacity: 0.78,
+        zIndex: 2,
+        locked: false,
+      },
+      {
+        type: 'shape',
+        shape: 'rectangle',
+        label: 'Image Frame',
+        x: 560,
+        y: 120,
+        width: 440,
+        height: 455,
+        color: '#ffffff',
+        opacity: 1,
+        zIndex: 3,
+        locked: false,
+      },
+      {
+        type: 'image',
+        label: 'Portfolio Art',
+        src: creativePortfolioImg,
+        x: 580,
+        y: 140,
+        width: 400,
+        height: 415,
+        opacity: 1,
+        zIndex: 4,
+        locked: false,
+      },
+      {
+        type: 'shape',
+        shape: 'rectangle',
+        label: 'Tag Pill',
+        x: 72,
+        y: 152,
+        width: 196,
+        height: 38,
+        color: '#7866ed',
+        opacity: 1,
+        zIndex: 5,
+        locked: false,
+      },
+      {
+        type: 'text',
+        label: 'Tagline',
+        text: 'MADE WITH TINTRO',
+        x: 84,
+        y: 161,
+        width: 180,
+        height: 28,
+        fontFamily: 'DM Sans',
+        fontSize: 16,
+        fontWeight: '700',
+        fontStyle: 'normal',
+        color: '#ffffff',
+        textAlign: 'center',
+        lineHeight: 1.2,
+        opacity: 1,
+        zIndex: 6,
+        locked: false,
+      },
+      {
+        type: 'text',
+        label: 'Heading',
+        text: 'Design Your\nCreative Empire',
+        x: 72,
+        y: 222,
+        width: 468,
+        height: 132,
+        fontFamily: 'Playfair Display',
+        fontSize: 48,
+        fontWeight: '700',
+        fontStyle: 'normal',
+        color: '#25243a',
+        textAlign: 'left',
+        lineHeight: 1.15,
+        opacity: 1,
+        zIndex: 7,
+        locked: false,
+      },
+      {
+        type: 'shape',
+        shape: 'line',
+        label: 'Divider Line',
+        x: 72,
+        y: 378,
+        width: 180,
+        height: 6,
+        color: '#ff7eb3',
+        opacity: 1,
+        zIndex: 8,
+        locked: false,
+      },
+      {
+        type: 'text',
+        label: 'Subheading',
+        text: 'Built in India with TypeScript, React, MobX & RxJS — customize any layer, drag, resize & export PNG.',
+        x: 72,
+        y: 412,
+        width: 448,
+        height: 112,
+        fontFamily: 'DM Sans',
+        fontSize: 20,
+        fontWeight: '400',
+        fontStyle: 'normal',
+        color: '#5a5772',
+        textAlign: 'left',
+        lineHeight: 1.48,
+        opacity: 1,
+        zIndex: 9,
+        locked: false,
+      },
+    ],
+  },
+  {
+    id: 'presentation',
+    title: 'Workshop Slide',
+    description: 'Clean business presentation header layout',
+    background: '#eef4ff',
+    previewGradient: 'linear-gradient(145deg, #9db9ff, #7567f8)',
+    elements: [
+      {
+        type: 'shape',
+        shape: 'rectangle',
+        label: 'Slide Card',
+        x: 54,
+        y: 66,
+        width: 972,
+        height: 568,
+        color: '#ffffff',
+        opacity: 1,
+        zIndex: 1,
+        locked: false,
+      },
+      {
+        type: 'image',
+        label: 'Workshop Banner',
+        src: templatePresentationImg,
+        x: 84,
+        y: 96,
+        width: 912,
+        height: 410,
+        opacity: 1,
+        zIndex: 2,
+        locked: false,
+      },
+      {
+        type: 'text',
+        label: 'Heading',
+        text: 'Tintro Pitch Deck — 2026 Edition',
+        x: 84,
+        y: 530,
+        width: 780,
+        height: 60,
+        fontFamily: 'Poppins',
+        fontSize: 32,
+        fontWeight: '700',
+        fontStyle: 'normal',
+        color: '#25243a',
+        textAlign: 'left',
+        lineHeight: 1.2,
+        opacity: 1,
+        zIndex: 3,
+        locked: false,
+      },
+    ],
+  },
+  {
+    id: 'food-templates',
+    title: 'Fresh Food Promo',
+    description: 'Warm peach restaurant flyer template',
+    background: '#fff2e8',
+    previewGradient: 'linear-gradient(145deg, #ffd1a6, #ff8f70)',
+    elements: [
+      {
+        type: 'image',
+        label: 'Food Artwork',
+        src: templateFoodImg,
+        x: 80,
+        y: 78,
+        width: 920,
+        height: 440,
+        opacity: 1,
+        zIndex: 1,
+        locked: false,
+      },
+      {
+        type: 'shape',
+        shape: 'rectangle',
+        label: 'Footer Strip',
+        x: 80,
+        y: 538,
+        width: 920,
+        height: 92,
+        color: '#20243a',
+        opacity: 1,
+        zIndex: 2,
+        locked: false,
+      },
+      {
+        type: 'text',
+        label: 'Heading',
+        text: 'Order Fresh • Delivered Hot in 25 Minutes',
+        x: 112,
+        y: 562,
+        width: 856,
+        height: 48,
+        fontFamily: 'Poppins',
+        fontSize: 32,
+        fontWeight: '600',
+        fontStyle: 'normal',
+        color: '#ffffff',
+        textAlign: 'center',
+        lineHeight: 1.2,
+        opacity: 1,
+        zIndex: 3,
+        locked: false,
+      },
+    ],
+  },
+  {
+    id: 'minimal-designer',
+    title: 'Minimal Designer',
+    description: 'Editorial portfolio cover',
+    background: '#ffffff',
+    previewGradient: 'linear-gradient(145deg, #78716c, #44403c)',
+    elements: [
+      {
+        type: 'image',
+        label: 'Studio Photo',
+        src: minimalDesignerImg,
+        x: 520,
+        y: 0,
+        width: 560,
+        height: 700,
+        opacity: 1,
+        zIndex: 1,
+        locked: false,
+      },
+      {
+        type: 'text',
+        label: 'Heading',
+        text: 'Portfolio\n2026',
+        x: 68,
+        y: 200,
+        width: 410,
+        height: 170,
+        fontFamily: 'Playfair Display',
+        fontSize: 64,
+        fontWeight: '700',
+        fontStyle: 'normal',
+        color: '#25243a',
+        textAlign: 'left',
+        lineHeight: 1.05,
+        opacity: 1,
+        zIndex: 2,
+        locked: false,
+      },
+      {
+        type: 'text',
+        label: 'Body text',
+        text: 'Selected brand systems, posters, and digital product experiments created inside Tintro Studio.',
+        x: 68,
+        y: 396,
+        width: 390,
+        height: 120,
+        fontFamily: 'DM Sans',
+        fontSize: 20,
+        fontWeight: '400',
+        fontStyle: 'normal',
+        color: '#6b687c',
+        textAlign: 'left',
+        lineHeight: 1.5,
+        opacity: 1,
+        zIndex: 3,
+        locked: false,
+      },
+    ],
+  },
+  {
+    id: 'modern-agency',
+    title: 'Modern Agency',
+    description: 'Bold agency hero banner',
+    background: '#20243a',
+    previewGradient: 'linear-gradient(145deg, #2d3354, #7567f8)',
+    elements: [
+      {
+        type: 'image',
+        label: 'Agency Cover',
+        src: modernAgencyImg,
+        x: 64,
+        y: 64,
+        width: 952,
+        height: 430,
+        opacity: 0.92,
+        zIndex: 1,
+        locked: false,
+      },
+      {
+        type: 'text',
+        label: 'Heading',
+        text: 'We Craft Digital Experiences',
+        x: 64,
+        y: 526,
+        width: 952,
+        height: 70,
+        fontFamily: 'Poppins',
+        fontSize: 40,
+        fontWeight: '700',
+        fontStyle: 'normal',
+        color: '#ffffff',
+        textAlign: 'center',
+        lineHeight: 1.2,
+        opacity: 1,
+        zIndex: 2,
+        locked: false,
+      },
+    ],
+  },
+  {
+    id: 'love-templates',
+    title: 'Greeting Card',
+    description: 'Warm illustration card layout',
+    background: '#fff2e8',
+    previewGradient: 'linear-gradient(145deg, #ffcad4, #ff8fab)',
+    elements: [
+      {
+        type: 'image',
+        label: 'Illustration',
+        src: templateLoveImg,
+        x: 90,
+        y: 95,
+        width: 900,
+        height: 440,
+        opacity: 1,
+        zIndex: 1,
+        locked: false,
+      },
+      {
+        type: 'text',
+        label: 'Heading',
+        text: 'Designed with love in Tintro',
+        x: 120,
+        y: 560,
+        width: 840,
+        height: 60,
+        fontFamily: 'Playfair Display',
+        fontSize: 40,
+        fontWeight: '600',
+        fontStyle: 'italic',
+        color: '#7c2d50',
+        textAlign: 'center',
+        lineHeight: 1.2,
+        opacity: 1,
+        zIndex: 2,
+        locked: false,
+      },
+    ],
+  },
+];
+
+export function clonePresetElements(presetId: string): {
+  title: string;
+  background: string;
+  elements: CanvasElement[];
+} | null {
+  const preset = STARTER_PRESETS.find((item) => item.id === presetId);
+  if (!preset) return null;
+
+  return {
+    title: preset.title,
+    background: preset.background,
+    elements: preset.elements.map((el, index) => ({
+      ...el,
+      id: `el-${Date.now()}-${index}`,
+    })) as CanvasElement[],
+  };
+}
