@@ -135,7 +135,10 @@ export const HomePage = observer(function HomePage() {
             <button
               type="button"
               className={`${styles.navBtn} ${activeNav === 'home' ? styles.navBtnActive : ''}`}
-              onClick={() => handleNavClick('home')}
+              onClick={() => {
+                handleNavClick('home');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
             >
               <Home size={17} />
               <span>Home</span>
@@ -144,25 +147,41 @@ export const HomePage = observer(function HomePage() {
             <button
               type="button"
               className={`${styles.navBtn} ${activeNav === 'explore' ? styles.navBtnActive : ''}`}
-              onClick={() => handleNavClick('explore')}
+              onClick={() => {
+                handleNavClick('explore');
+                document
+                  .getElementById('home-templates')
+                  ?.scrollIntoView({ behavior: 'smooth' });
+              }}
             >
               <Compass size={17} />
               <span>Explore</span>
             </button>
 
-            <button
-              type="button"
-              className={`${styles.navBtn} ${activeNav === 'projects' ? styles.navBtnActive : ''}`}
-              onClick={() => handleNavClick('projects')}
-            >
+            <Link to="/studio" className={styles.navBtn}>
               <Folder size={17} />
-              <span>My Projects</span>
-            </button>
+              <span>Design Studio</span>
+            </Link>
+
+            <Link to="/studio?panel=adjust" className={styles.navBtn}>
+              <SlidersHorizontal size={17} />
+              <span>Photo Editor</span>
+            </Link>
+
+            <Link to="/video" className={styles.navBtn}>
+              <Film size={17} />
+              <span>Video Maker</span>
+            </Link>
 
             <button
               type="button"
               className={`${styles.navBtn} ${activeNav === 'favorites' ? styles.navBtnActive : ''}`}
-              onClick={() => handleNavClick('favorites')}
+              onClick={() => {
+                handleNavClick('favorites');
+                document
+                  .getElementById('home-templates')
+                  ?.scrollIntoView({ behavior: 'smooth' });
+              }}
             >
               <Heart size={17} />
               <span>Favorites</span>
@@ -176,7 +195,12 @@ export const HomePage = observer(function HomePage() {
             <button
               type="button"
               className={`${styles.navBtn} ${activeNav === 'community' ? styles.navBtnActive : ''}`}
-              onClick={() => handleNavClick('community')}
+              onClick={() => {
+                handleNavClick('community');
+                document
+                  .getElementById('home-community')
+                  ?.scrollIntoView({ behavior: 'smooth' });
+              }}
             >
               <Users size={17} />
               <span>Community</span>
@@ -186,10 +210,13 @@ export const HomePage = observer(function HomePage() {
           <button
             type="button"
             className={`${styles.navBtn} ${activeNav === 'settings' ? styles.navBtnActive : ''}`}
-            onClick={() => handleNavClick('settings')}
+            onClick={() => {
+              handleNavClick('settings');
+              navigate('/login');
+            }}
           >
             <Settings size={17} />
-            <span>Settings</span>
+            <span>Account</span>
           </button>
         </aside>
 
@@ -341,7 +368,7 @@ export const HomePage = observer(function HomePage() {
             </div>
           </section>
 
-          <section className={styles.popular}>
+          <section className={styles.popular} id="home-templates">
             <div className={styles.sectionHeader}>
               <div>
                 <h2>
@@ -413,7 +440,7 @@ export const HomePage = observer(function HomePage() {
             )}
           </section>
 
-          <section className={styles.community}>
+          <section className={styles.community} id="home-community">
             <div>
               <h2>Creativity deserves to be seen.</h2>
               <p>

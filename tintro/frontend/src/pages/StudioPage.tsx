@@ -6,7 +6,7 @@ import {
   type ChangeEvent,
   type PointerEvent as ReactPointerEvent,
 } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { observer } from 'mobx-react-lite';
 import {
   AlignCenter,
@@ -127,7 +127,8 @@ const BRUSH_SWATCHES = [
 ];
 
 export const StudioPage = observer(function StudioPage() {
-  const { editorStore } = useStores();
+  const { editorStore, videoStore } = useStores();
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const stageScrollRef = useRef<HTMLDivElement | null>(null);
   const imageInputRef = useRef<HTMLInputElement | null>(null);
@@ -458,6 +459,34 @@ export const StudioPage = observer(function StudioPage() {
     }
   };
 
+  const handleSendToVideo = async () => {
+    if (exporting) return;
+    setExporting(true);
+    editorStore.selectElement(null);
+
+    try {
+      const dataUrl = await exportDesignToDataUrl({
+        width: CANVAS_WIDTH,
+        height: CANVAS_HEIGHT,
+        scale: 1,
+        background: editorStore.background,
+        elements: editorStore.elements,
+        format: 'image/png',
+      });
+      videoStore.addMediaClip(
+        'image',
+        editorStore.designName.trim() || 'Studio Scene',
+        dataUrl,
+        4,
+      );
+      navigate('/video');
+    } catch {
+      editorStore.showToast('Could not send design to Video Maker.');
+    } finally {
+      setExporting(false);
+    }
+  };
+
   const filteredPresets = useMemo(() => {
     if (presetCategory === 'all') return STARTER_PRESETS;
     return STARTER_PRESETS.filter((p) => p.category === presetCategory);
@@ -536,6 +565,16 @@ export const StudioPage = observer(function StudioPage() {
         </div>
 
         <div className={styles.topActions}>
+          <button
+            className={`${styles.button} ${styles.buttonQuiet}`}
+            type="button"
+            disabled={exporting}
+            title="Add this design as a scene in Video Maker"
+            onClick={handleSendToVideo}
+          >
+            <Film size={15} />
+            <span>To Video</span>
+          </button>
           <button
             className={`${styles.button} ${styles.buttonQuiet}`}
             type="button"

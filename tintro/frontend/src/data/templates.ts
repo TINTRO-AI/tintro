@@ -168,6 +168,24 @@ export const HOME_TEMPLATES: HomeTemplateItem[] = [
     alt: 'Celebration card design',
     starterId: 'love-templates',
   },
+  {
+    id: 'youtube-thumbnail',
+    title: 'YouTube Thumbnail',
+    category: 'social',
+    label: 'THUMBNAIL',
+    image: heroGirlImg,
+    alt: 'YouTube thumbnail creator template',
+    starterId: 'youtube-thumbnail',
+  },
+  {
+    id: 'neon-promo',
+    title: 'Neon Event Poster',
+    category: 'posters',
+    label: 'EVENT POSTER',
+    image: creativePortfolioImg,
+    alt: 'Neon event poster design',
+    starterId: 'neon-promo',
+  },
 ];
 
 export const TESTIMONIALS = [

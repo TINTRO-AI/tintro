@@ -1215,7 +1215,9 @@
 }
 
 @media (max-width: 980px) {
-  .modeSwitcher {
-    display: none;
+  .modeLink {
+    font-size: 0;
+    padding: 0 8px;
+    gap: 0;
   }
 }
