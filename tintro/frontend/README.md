@@ -1,29 +1,39 @@
-# Tintro Frontend (TypeScript + React + MobX + RxJS)
+# Tintro Frontend (`tintro-frontend`)
 
-Recreated Tintro frontend using Canva's core frontend stack:
+TypeScript + React + MobX + RxJS + PostCSS frontend for the **Tintro Creative Suite** (Canva-style Design Studio, Photoshop-style Photo Editor, and InShot-style Video Maker).
+
+For full feature details, keyboard shortcuts, deployment instructions, and limitations, see the [root README](../../README.md).
+
+## Stack
 
 - **TypeScript 5** (strict mode)
 - **React 18** + **React Router 7**
-- **MobX 6** (`EditorStore`, `WorkspaceStore`)
+- **MobX 6** (`EditorStore`, `WorkspaceStore`, `VideoStore`)
 - **RxJS 7** (debounced autosave & search streams)
 - **PostCSS** + CSS Modules
-- **Vite 6** + **html2canvas** PNG export
+- **lucide-react** icons
+- **Vite 6** + native **Canvas 2D**, **MediaRecorder**, and **Web Audio API**
 
 ## Routes
 
-- `/` — Landing page (template search, category filters, FAQ)
-- `/signup` — Local account registration (linked to `/login`)
-- `/login` — Sign in with registered local demo account (linked to `/signup`)
-- `/home` — Workspace dashboard with persistent favorites
-- `/studio` — Interactive `1080 × 700` design editor with drag/resize, layers, undo/redo, lock, opacity, background grid, and PNG export
+| Route | View |
+| --- | --- |
+| `/` | Landing page (3-step Creative Suite, template search, filters, FAQ) |
+| `/login` | Sign In (links to `/signup`, preserving entered email) |
+| `/signup` | Sign Up (links to `/login`, preserving entered email) |
+| `/home` | Workspace dashboard (suite cards, 8 templates, favorites, Sign out) |
+| `/studio` | Design Studio (templates, shapes, brush, layers, **To Video**, 2x PNG export) |
+| `/studio?panel=adjust` | Photoshop-style Photo Editor (filters, tone sliders, blend modes, rotation, flip, shadow) |
+| `/video` | InShot-style Video Maker (multi-clip timeline, transitions, synth audio, WebM export) |
 
-## Commands
+## Scripts
 
 ```bash
 npm install
-npm run dev
-npm run typecheck
-npm run build
+npm run dev        # Development server
+npm run typecheck  # tsc --noEmit
+npm run build      # Type-check + production bundle into dist/
+npm run preview    # Serve dist/ locally
 ```
 
-> Auth accounts in this frontend use browser `localStorage` with SHA-256 hashing for local demo purposes only. Connect a backend or managed auth provider (Supabase/Firebase Auth) before production use.
+> **Note:** Sign Up / Sign In uses browser `localStorage` with SHA-256 hashing for local demo purposes only. Connect Supabase, Firebase Auth, or your own backend before production launch.
