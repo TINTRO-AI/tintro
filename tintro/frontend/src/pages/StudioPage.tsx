@@ -1,13 +1,13 @@
 import {
   useEffect,
+  useMemo,
   useRef,
   useState,
   type ChangeEvent,
   type PointerEvent as ReactPointerEvent,
 } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { observer } from 'mobx-react-lite';
-import html2canvas from 'html2canvas';
 import {
   AlignCenter,
   AlignLeft,
@@ -15,9 +15,16 @@ import {
   ArrowDown,
   ArrowUp,
   Bold,
+  Brush,
   CheckCircle2,
   CloudUpload,
+  Copy,
   Download,
+  Eye,
+  EyeOff,
+  Film,
+  FlipHorizontal2,
+  FlipVertical2,
   GripHorizontal,
   Image as ImageIcon,
   Italic,
@@ -29,8 +36,11 @@ import {
   PaintBucket,
   Plus,
   Redo2,
+  RotateCcw,
   Save,
   Shapes,
+  SlidersHorizontal,
+  Sparkles,
   Trash2,
   Type,
   Undo2,
@@ -41,12 +51,17 @@ import { CanvasElementView } from '../components/CanvasElementView';
 import { BACKGROUND_SWATCHES, STARTER_PRESETS } from '../data/templates';
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from '../stores/EditorStore';
 import { useStores } from '../stores/RootStore';
-import type {
-  CanvasElement,
-  EditorPanelId,
-  FontFamily,
-  ResizeHandlePosition,
+import {
+  DEFAULT_IMAGE_FILTERS,
+  type BlendMode,
+  type CanvasElement,
+  type EditorPanelId,
+  type FontFamily,
+  type PresetCategory,
+  type ResizeHandlePosition,
 } from '../types/design';
+import { exportDesignToDataUrl } from '../utils/canvasExport';
+import { BLEND_MODES, PHOTO_FILTER_PRESETS } from '../utils/filters';
 import styles from './StudioPage.module.css';
 
 interface InteractionState {
@@ -75,40 +90,83 @@ const FONT_SIZES = [16, 20, 24, 32, 40, 48, 64, 80] as const;
 
 const RAIL_TOOLS: { id: EditorPanelId; label: string; icon: typeof LayoutGrid }[] = [
   { id: 'templates', label: 'Design', icon: LayoutGrid },
+  { id: 'adjust', label: 'Photo', icon: SlidersHorizontal },
   { id: 'text', label: 'Text', icon: Type },
   { id: 'elements', label: 'Shapes', icon: Shapes },
+  { id: 'draw', label: 'Brush', icon: Brush },
   { id: 'uploads', label: 'Uploads', icon: CloudUpload },
   { id: 'background', label: 'BG', icon: PaintBucket },
 ];
 
 const PANEL_TITLES: Record<EditorPanelId, string> = {
-  templates: 'Your design',
-  text: 'Add text',
-  elements: 'Elements',
+  templates: 'Templates & Design',
+  adjust: 'Photo Editor',
+  text: 'Add Text',
+  elements: 'Shapes & Vectors',
+  draw: 'Freehand Brush',
   uploads: 'Uploads',
   background: 'Background',
 };
 
+const PRESET_CATEGORIES: { value: PresetCategory; label: string }[] = [
+  { value: 'all', label: 'All' },
+  { value: 'poster', label: 'Poster' },
+  { value: 'social', label: 'Social' },
+  { value: 'business', label: 'Business' },
+];
+
+const BRUSH_SWATCHES = [
+  '#7866ed',
+  '#ff7eb3',
+  '#facc15',
+  '#10b981',
+  '#0ea5e9',
+  '#f43f5e',
+  '#ffffff',
+  '#111827',
+];
+
 export const StudioPage = observer(function StudioPage() {
-  const { editorStore } = useStores();
+  const { editorStore, videoStore } = useStores();
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const canvasRef = useRef<HTMLDivElement | null>(null);
   const stageScrollRef = useRef<HTMLDivElement | null>(null);
   const imageInputRef = useRef<HTMLInputElement | null>(null);
+  const brushCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const brushDrawingRef = useRef(false);
+  const brushHasStrokesRef = useRef(false);
   const interactionRef = useRef<InteractionState | null>(null);
   const [exporting, setExporting] = useState(false);
+  const [presetCategory, setPresetCategory] = useState<PresetCategory>('all');
+  const [hasBrushStrokes, setHasBrushStrokes] = useState(false);
 
-  // Load a requested template from URL query parameter (?template=...).
+  // Load requested template or panel from query params (?template=...&panel=adjust).
   useEffect(() => {
     const requestedTemplate = searchParams.get('template');
+    const requestedPanel = searchParams.get('panel') as EditorPanelId | null;
+    let changed = false;
+
     if (requestedTemplate) {
       editorStore.applyPreset(requestedTemplate, true);
       searchParams.delete('template');
+      changed = true;
+    }
+    if (
+      requestedPanel &&
+      ['templates', 'text', 'elements', 'adjust', 'draw', 'uploads', 'background'].includes(
+        requestedPanel,
+      )
+    ) {
+      editorStore.setPanel(requestedPanel);
+      searchParams.delete('panel');
+      changed = true;
+    }
+    if (changed) {
       setSearchParams(searchParams, { replace: true });
     }
   }, [editorStore, searchParams, setSearchParams]);
 
-  // Fit initial canvas zoom smoothly to available viewport width.
+  // Fit initial canvas zoom smoothly to available stage space.
   useEffect(() => {
     const node = stageScrollRef.current;
     if (!node) return;
@@ -119,7 +177,7 @@ export const StudioPage = observer(function StudioPage() {
     editorStore.setZoom(fitPercent);
   }, [editorStore]);
 
-  // Keyboard shortcuts matching original Tintro studio.
+  // Keyboard shortcuts.
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
@@ -137,6 +195,9 @@ export const StudioPage = observer(function StudioPage() {
       } else if ((event.ctrlKey || event.metaKey) && key === 'y' && !typing) {
         event.preventDefault();
         editorStore.redo();
+      } else if ((event.ctrlKey || event.metaKey) && key === 'd' && !typing && editorStore.selectedId) {
+        event.preventDefault();
+        editorStore.duplicateSelected();
       } else if (
         (event.key === 'Delete' || event.key === 'Backspace') &&
         !typing &&
@@ -167,11 +228,16 @@ export const StudioPage = observer(function StudioPage() {
       }
 
       if (state.mode === 'drag') {
-        const nextX = Math.max(0, Math.min(CANVAS_WIDTH - state.origW, state.origX + dx));
-        const nextY = Math.max(0, Math.min(CANVAS_HEIGHT - state.origH, state.origY + dy));
+        const nextX = Math.max(-120, Math.min(CANVAS_WIDTH - 40, state.origX + dx));
+        const nextY = Math.max(-120, Math.min(CANVAS_HEIGHT - 40, state.origY + dy));
         editorStore.updateElementBounds(
           state.id,
-          { x: Math.round(nextX), y: Math.round(nextY), width: state.origW, height: state.origH },
+          {
+            x: Math.round(nextX),
+            y: Math.round(nextY),
+            width: state.origW,
+            height: state.origH,
+          },
           false,
         );
       } else if (state.mode === 'resize' && state.handle) {
@@ -230,10 +296,9 @@ export const StudioPage = observer(function StudioPage() {
   ) => {
     event.stopPropagation();
     editorStore.selectElement(element.id);
-    if (element.locked || event.button !== 0 || !canvasRef.current) return;
+    if (element.locked || event.button !== 0 || editorStore.brushActive) return;
 
     event.preventDefault();
-    const rect = canvasRef.current.getBoundingClientRect();
     interactionRef.current = {
       mode: 'drag',
       id: element.id,
@@ -243,7 +308,7 @@ export const StudioPage = observer(function StudioPage() {
       origY: element.y,
       origW: element.width,
       origH: element.height,
-      scale: rect.width / CANVAS_WIDTH,
+      scale: editorStore.zoom / 100,
       moved: false,
     };
   };
@@ -255,9 +320,8 @@ export const StudioPage = observer(function StudioPage() {
   ) => {
     event.stopPropagation();
     event.preventDefault();
-    if (element.locked || !canvasRef.current) return;
+    if (element.locked || editorStore.brushActive) return;
 
-    const rect = canvasRef.current.getBoundingClientRect();
     interactionRef.current = {
       mode: 'resize',
       id: element.id,
@@ -268,7 +332,7 @@ export const StudioPage = observer(function StudioPage() {
       origY: element.y,
       origW: element.width,
       origH: element.height,
-      scale: rect.width / CANVAS_WIDTH,
+      scale: editorStore.zoom / 100,
       moved: false,
     };
   };
@@ -297,30 +361,97 @@ export const StudioPage = observer(function StudioPage() {
     event.target.value = '';
   };
 
+  // Freehand brush helpers.
+  const getBrushCoords = (event: ReactPointerEvent<HTMLCanvasElement>) => {
+    const canvas = brushCanvasRef.current;
+    if (!canvas) return { x: 0, y: 0 };
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: ((event.clientX - rect.left) / rect.width) * CANVAS_WIDTH,
+      y: ((event.clientY - rect.top) / rect.height) * CANVAS_HEIGHT,
+    };
+  };
+
+  const handleBrushDown = (event: ReactPointerEvent<HTMLCanvasElement>) => {
+    const canvas = brushCanvasRef.current;
+    const ctx = canvas?.getContext('2d');
+    if (!canvas || !ctx) return;
+    const { x, y } = getBrushCoords(event);
+    ctx.strokeStyle = editorStore.brushColor;
+    ctx.lineWidth = editorStore.brushSize;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + 0.1, y + 0.1);
+    ctx.stroke();
+    brushDrawingRef.current = true;
+    brushHasStrokesRef.current = true;
+    setHasBrushStrokes(true);
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  const handleBrushMove = (event: ReactPointerEvent<HTMLCanvasElement>) => {
+    if (!brushDrawingRef.current) return;
+    const ctx = brushCanvasRef.current?.getContext('2d');
+    if (!ctx) return;
+    const { x, y } = getBrushCoords(event);
+    ctx.lineTo(x, y);
+    ctx.stroke();
+  };
+
+  const handleBrushUp = () => {
+    brushDrawingRef.current = false;
+  };
+
+  const clearBrushCanvas = () => {
+    const ctx = brushCanvasRef.current?.getContext('2d');
+    if (!ctx) return;
+    ctx.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+    brushHasStrokesRef.current = false;
+    setHasBrushStrokes(false);
+  };
+
+  const saveBrushAsLayer = () => {
+    const canvas = brushCanvasRef.current;
+    if (!canvas || !brushHasStrokesRef.current) {
+      editorStore.showToast('Paint something on the canvas first.');
+      return;
+    }
+    const dataUrl = canvas.toDataURL('image/png');
+    editorStore.addImage('Brush Stroke', dataUrl, {
+      x: 0,
+      y: 0,
+      width: CANVAS_WIDTH,
+      height: CANVAS_HEIGHT,
+      borderRadius: 0,
+    });
+    clearBrushCanvas();
+    editorStore.setPanel('templates');
+  };
+
   const handleDownload = async () => {
-    if (!canvasRef.current || exporting) return;
+    if (exporting) return;
     setExporting(true);
     editorStore.selectElement(null);
 
-    // Wait one tick so selection handles unmount cleanly before capture.
-    await new Promise((resolve) => window.requestAnimationFrame(() => resolve(undefined)));
-
     try {
-      const rendered = await html2canvas(canvasRef.current, {
+      const dataUrl = await exportDesignToDataUrl({
+        width: CANVAS_WIDTH,
+        height: CANVAS_HEIGHT,
         scale: 2,
-        backgroundColor: null,
-        useCORS: true,
-        logging: false,
+        background: editorStore.background,
+        elements: editorStore.elements,
+        format: 'image/png',
       });
       const link = document.createElement('a');
       const safeName =
-        editorStore.designName
-          .trim()
-          .replace(/[^a-z0-9-_]+/gi, '-') || 'tintro-design';
+        editorStore.designName.trim().replace(/[^a-z0-9-_]+/gi, '-') ||
+        'tintro-design';
       link.download = `${safeName}.png`;
-      link.href = rendered.toDataURL('image/png');
+      link.href = dataUrl;
       link.click();
-      editorStore.showToast('PNG downloaded');
+      editorStore.showToast('HD 2x PNG exported (with filters & effects)');
     } catch {
       editorStore.showToast('Could not export this design.');
     } finally {
@@ -328,8 +459,43 @@ export const StudioPage = observer(function StudioPage() {
     }
   };
 
+  const handleSendToVideo = async () => {
+    if (exporting) return;
+    setExporting(true);
+    editorStore.selectElement(null);
+
+    try {
+      const dataUrl = await exportDesignToDataUrl({
+        width: CANVAS_WIDTH,
+        height: CANVAS_HEIGHT,
+        scale: 1,
+        background: editorStore.background,
+        elements: editorStore.elements,
+        format: 'image/png',
+      });
+      videoStore.addMediaClip(
+        'image',
+        editorStore.designName.trim() || 'Studio Scene',
+        dataUrl,
+        4,
+      );
+      navigate('/video');
+    } catch {
+      editorStore.showToast('Could not send design to Video Maker.');
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  const filteredPresets = useMemo(() => {
+    if (presetCategory === 'all') return STARTER_PRESETS;
+    return STARTER_PRESETS.filter((p) => p.category === presetCategory);
+  }, [presetCategory]);
+
   const selected = editorStore.selectedElement;
   const selectedText = editorStore.selectedTextElement;
+  const selectedImage = editorStore.selectedImageElement;
+  const imageFilters = selectedImage?.filters ?? DEFAULT_IMAGE_FILTERS;
   const scaleFactor = editorStore.zoom / 100;
 
   return (
@@ -339,6 +505,33 @@ export const StudioPage = observer(function StudioPage() {
           <BrandMark size={34} iconSize={17} borderRadius={10} />
           <span>Tintro</span>
         </Link>
+
+        <nav className={styles.modeSwitcher} aria-label="Creative Suite mode">
+          <button
+            type="button"
+            className={`${styles.modeLink} ${
+              editorStore.activePanel !== 'adjust' ? styles.modeLinkActive : ''
+            }`}
+            onClick={() => editorStore.setPanel('templates')}
+          >
+            <Sparkles size={13} />
+            Design Studio
+          </button>
+          <button
+            type="button"
+            className={`${styles.modeLink} ${
+              editorStore.activePanel === 'adjust' ? styles.modeLinkActive : ''
+            }`}
+            onClick={() => editorStore.setPanel('adjust')}
+          >
+            <SlidersHorizontal size={13} />
+            Photo Editor
+          </button>
+          <Link to="/video" className={styles.modeLink}>
+            <Film size={13} />
+            Video Maker
+          </Link>
+        </nav>
 
         <div className={styles.documentTitle}>
           <input
@@ -375,6 +568,16 @@ export const StudioPage = observer(function StudioPage() {
           <button
             className={`${styles.button} ${styles.buttonQuiet}`}
             type="button"
+            disabled={exporting}
+            title="Add this design as a scene in Video Maker"
+            onClick={handleSendToVideo}
+          >
+            <Film size={15} />
+            <span>To Video</span>
+          </button>
+          <button
+            className={`${styles.button} ${styles.buttonQuiet}`}
+            type="button"
             onClick={() => editorStore.saveNow(true)}
           >
             <Save size={15} />
@@ -394,7 +597,7 @@ export const StudioPage = observer(function StudioPage() {
             ) : (
               <>
                 <Download size={15} />
-                <span>Download</span>
+                <span>Export PNG</span>
               </>
             )}
           </button>
@@ -423,7 +626,8 @@ export const StudioPage = observer(function StudioPage() {
           className={styles.sizeSelect}
           aria-label="Font size"
           value={
-            selectedText && FONT_SIZES.includes(selectedText.fontSize as (typeof FONT_SIZES)[number])
+            selectedText &&
+            FONT_SIZES.includes(selectedText.fontSize as (typeof FONT_SIZES)[number])
               ? selectedText.fontSize
               : 32
           }
@@ -503,8 +707,39 @@ export const StudioPage = observer(function StudioPage() {
           <AlignRight size={15} />
         </button>
 
+        <span className={styles.toolbarDivider} />
+
+        <button
+          className={styles.iconButton}
+          type="button"
+          title="Duplicate layer (Ctrl+D)"
+          onClick={() => editorStore.duplicateSelected()}
+        >
+          <Copy size={15} />
+        </button>
+        <button
+          className={`${styles.iconButton} ${
+            selected?.flipX ? styles.iconButtonActive : ''
+          }`}
+          type="button"
+          title="Flip horizontal"
+          onClick={() => editorStore.toggleFlipX()}
+        >
+          <FlipHorizontal2 size={15} />
+        </button>
+        <button
+          className={`${styles.iconButton} ${
+            selected?.flipY ? styles.iconButtonActive : ''
+          }`}
+          type="button"
+          title="Flip vertical"
+          onClick={() => editorStore.toggleFlipY()}
+        >
+          <FlipVertical2 size={15} />
+        </button>
+
         <span className={styles.toolbarHint}>
-          Double-click text to edit inline
+          Ctrl+D duplicate · Double-click text to edit
         </span>
       </div>
 
@@ -535,7 +770,7 @@ export const StudioPage = observer(function StudioPage() {
         >
           <div className={styles.panelHeading}>
             <div>
-              <p className={styles.eyebrow}>TINTRO STUDIO</p>
+              <p className={styles.eyebrow}>TINTRO SUITE</p>
               <h2>{PANEL_TITLES[editorStore.activePanel]}</h2>
             </div>
             <button
@@ -550,12 +785,23 @@ export const StudioPage = observer(function StudioPage() {
 
           {editorStore.activePanel === 'templates' && (
             <section>
-              <p className={styles.panelCopy}>
-                Pick a starter template or clear the stage to build from scratch.
-              </p>
+              <div className={styles.chipRow}>
+                {PRESET_CATEGORIES.map((cat) => (
+                  <button
+                    key={cat.value}
+                    type="button"
+                    className={`${styles.chip} ${
+                      presetCategory === cat.value ? styles.chipActive : ''
+                    }`}
+                    onClick={() => setPresetCategory(cat.value)}
+                  >
+                    {cat.label}
+                  </button>
+                ))}
+              </div>
 
               <div className={styles.presetList}>
-                {STARTER_PRESETS.slice(0, 4).map((preset) => (
+                {filteredPresets.map((preset) => (
                   <button
                     key={preset.id}
                     type="button"
@@ -566,7 +812,7 @@ export const StudioPage = observer(function StudioPage() {
                       className={styles.presetArt}
                       style={{ background: preset.previewGradient }}
                     >
-                      <span>TEMPLATE</span>
+                      <span>{preset.category.toUpperCase()}</span>
                       <strong>{preset.title}</strong>
                     </div>
                     <b>{preset.title}</b>
@@ -587,6 +833,228 @@ export const StudioPage = observer(function StudioPage() {
                 <Trash2 size={14} />
                 Clear canvas
               </button>
+            </section>
+          )}
+
+          {editorStore.activePanel === 'adjust' && (
+            <section>
+              {!selectedImage ? (
+                <p className={styles.panelCopy}>
+                  Select any image layer on the canvas (or upload a photo) to
+                  apply Photoshop-style filters, tone adjustments, blur, and
+                  corner radius.
+                </p>
+              ) : (
+                <>
+                  <p className={styles.panelCopy}>
+                    Editing: <strong>{selectedImage.label}</strong>
+                  </p>
+
+                  <div className={styles.filterGrid}>
+                    {PHOTO_FILTER_PRESETS.map((preset) => (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        className={`${styles.filterCard} ${
+                          selectedImage.filterPreset === preset.id
+                            ? styles.filterCardActive
+                            : ''
+                        }`}
+                        onClick={() => editorStore.applyFilterPreset(preset.id)}
+                      >
+                        <span
+                          className={styles.filterSwatch}
+                          style={{ background: preset.swatch }}
+                        />
+                        {preset.name}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className={styles.adjustSliderRow}>
+                    <label>
+                      <span>Brightness</span>
+                      <strong>{imageFilters.brightness}%</strong>
+                    </label>
+                    <input
+                      type="range"
+                      min={30}
+                      max={200}
+                      value={imageFilters.brightness}
+                      onChange={(e) =>
+                        editorStore.updateImageFilters(
+                          { brightness: Number(e.target.value) },
+                          false,
+                        )
+                      }
+                      onMouseUp={() => editorStore.commitSnapshot()}
+                    />
+                  </div>
+
+                  <div className={styles.adjustSliderRow}>
+                    <label>
+                      <span>Contrast</span>
+                      <strong>{imageFilters.contrast}%</strong>
+                    </label>
+                    <input
+                      type="range"
+                      min={40}
+                      max={200}
+                      value={imageFilters.contrast}
+                      onChange={(e) =>
+                        editorStore.updateImageFilters(
+                          { contrast: Number(e.target.value) },
+                          false,
+                        )
+                      }
+                      onMouseUp={() => editorStore.commitSnapshot()}
+                    />
+                  </div>
+
+                  <div className={styles.adjustSliderRow}>
+                    <label>
+                      <span>Saturation</span>
+                      <strong>{imageFilters.saturation}%</strong>
+                    </label>
+                    <input
+                      type="range"
+                      min={0}
+                      max={200}
+                      value={imageFilters.saturation}
+                      onChange={(e) =>
+                        editorStore.updateImageFilters(
+                          { saturation: Number(e.target.value) },
+                          false,
+                        )
+                      }
+                      onMouseUp={() => editorStore.commitSnapshot()}
+                    />
+                  </div>
+
+                  <div className={styles.adjustSliderRow}>
+                    <label>
+                      <span>Warmth (Sepia)</span>
+                      <strong>{imageFilters.sepia}%</strong>
+                    </label>
+                    <input
+                      type="range"
+                      min={0}
+                      max={100}
+                      value={imageFilters.sepia}
+                      onChange={(e) =>
+                        editorStore.updateImageFilters(
+                          { sepia: Number(e.target.value) },
+                          false,
+                        )
+                      }
+                      onMouseUp={() => editorStore.commitSnapshot()}
+                    />
+                  </div>
+
+                  <div className={styles.adjustSliderRow}>
+                    <label>
+                      <span>Grayscale</span>
+                      <strong>{imageFilters.grayscale}%</strong>
+                    </label>
+                    <input
+                      type="range"
+                      min={0}
+                      max={100}
+                      value={imageFilters.grayscale}
+                      onChange={(e) =>
+                        editorStore.updateImageFilters(
+                          { grayscale: Number(e.target.value) },
+                          false,
+                        )
+                      }
+                      onMouseUp={() => editorStore.commitSnapshot()}
+                    />
+                  </div>
+
+                  <div className={styles.adjustSliderRow}>
+                    <label>
+                      <span>Hue Rotate</span>
+                      <strong>{imageFilters.hueRotate}°</strong>
+                    </label>
+                    <input
+                      type="range"
+                      min={-180}
+                      max={180}
+                      value={imageFilters.hueRotate}
+                      onChange={(e) =>
+                        editorStore.updateImageFilters(
+                          { hueRotate: Number(e.target.value) },
+                          false,
+                        )
+                      }
+                      onMouseUp={() => editorStore.commitSnapshot()}
+                    />
+                  </div>
+
+                  <div className={styles.adjustSliderRow}>
+                    <label>
+                      <span>Gaussian Blur</span>
+                      <strong>{imageFilters.blur}px</strong>
+                    </label>
+                    <input
+                      type="range"
+                      min={0}
+                      max={16}
+                      step={0.5}
+                      value={imageFilters.blur}
+                      onChange={(e) =>
+                        editorStore.updateImageFilters(
+                          { blur: Number(e.target.value) },
+                          false,
+                        )
+                      }
+                      onMouseUp={() => editorStore.commitSnapshot()}
+                    />
+                  </div>
+
+                  <div className={styles.adjustSliderRow}>
+                    <label>
+                      <span>Corner Radius</span>
+                      <strong>{selectedImage.borderRadius ?? 10}px</strong>
+                    </label>
+                    <input
+                      type="range"
+                      min={0}
+                      max={140}
+                      value={selectedImage.borderRadius ?? 10}
+                      onChange={(e) =>
+                        editorStore.setBorderRadius(Number(e.target.value), false)
+                      }
+                      onMouseUp={() => editorStore.commitSnapshot()}
+                    />
+                  </div>
+
+                  <div className={styles.quickRow}>
+                    <button
+                      type="button"
+                      className={styles.wideButton}
+                      onClick={() => editorStore.toggleFlipX()}
+                    >
+                      <FlipHorizontal2 size={13} /> Flip H
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.wideButton}
+                      onClick={() => editorStore.toggleFlipY()}
+                    >
+                      <FlipVertical2 size={13} /> Flip V
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    className={styles.wideButton}
+                    onClick={() => editorStore.resetImageFilters()}
+                  >
+                    <RotateCcw size={13} /> Reset Photo Adjustments
+                  </button>
+                </>
+              )}
             </section>
           )}
 
@@ -627,7 +1095,7 @@ export const StudioPage = observer(function StudioPage() {
           {editorStore.activePanel === 'elements' && (
             <section>
               <p className={styles.panelCopy}>
-                Add simple shapes to build your layout.
+                Add vector shapes and accents to build your composition.
               </p>
               <div className={styles.shapeGrid}>
                 <button
@@ -635,29 +1103,55 @@ export const StudioPage = observer(function StudioPage() {
                   type="button"
                   onClick={() => editorStore.addShape('rectangle')}
                 >
-                  <span
-                    className={`${styles.shapePreview} ${styles.rectPreview}`}
-                  />
+                  <span className={`${styles.shapePreview} ${styles.rectPreview}`} />
                   Rectangle
+                </button>
+                <button
+                  className={styles.shapeOption}
+                  type="button"
+                  onClick={() => editorStore.addShape('rounded')}
+                >
+                  <span className={`${styles.shapePreview} ${styles.roundedPreview}`} />
+                  Rounded
                 </button>
                 <button
                   className={styles.shapeOption}
                   type="button"
                   onClick={() => editorStore.addShape('circle')}
                 >
-                  <span
-                    className={`${styles.shapePreview} ${styles.circlePreview}`}
-                  />
+                  <span className={`${styles.shapePreview} ${styles.circlePreview}`} />
                   Circle
+                </button>
+                <button
+                  className={styles.shapeOption}
+                  type="button"
+                  onClick={() => editorStore.addShape('triangle')}
+                >
+                  <span className={styles.trianglePreview} />
+                  Triangle
+                </button>
+                <button
+                  className={styles.shapeOption}
+                  type="button"
+                  onClick={() => editorStore.addShape('star')}
+                >
+                  <span className={styles.starPreview} />
+                  Star
+                </button>
+                <button
+                  className={styles.shapeOption}
+                  type="button"
+                  onClick={() => editorStore.addShape('diamond')}
+                >
+                  <span className={`${styles.shapePreview} ${styles.diamondPreview}`} />
+                  Diamond
                 </button>
                 <button
                   className={styles.shapeOption}
                   type="button"
                   onClick={() => editorStore.addShape('line')}
                 >
-                  <span
-                    className={`${styles.shapePreview} ${styles.linePreview}`}
-                  />
+                  <span className={`${styles.shapePreview} ${styles.linePreview}`} />
                   Line
                 </button>
               </div>
@@ -675,11 +1169,79 @@ export const StudioPage = observer(function StudioPage() {
             </section>
           )}
 
+          {editorStore.activePanel === 'draw' && (
+            <section>
+              <p className={styles.panelCopy}>
+                Paint freehand directly onto the canvas, then save your stroke
+                as an editable image layer.
+              </p>
+
+              <label className={styles.fieldLabel} htmlFor="brushColor">
+                Brush color
+              </label>
+              <input
+                id="brushColor"
+                className={styles.fullColor}
+                type="color"
+                value={editorStore.brushColor}
+                onChange={(e) => editorStore.setBrushColor(e.target.value)}
+              />
+              <div className={styles.swatchRowWrap}>
+                {BRUSH_SWATCHES.map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    className={styles.brushSwatch}
+                    style={{ background: c }}
+                    aria-label={`Brush color ${c}`}
+                    onClick={() => editorStore.setBrushColor(c)}
+                  />
+                ))}
+              </div>
+
+              <div className={styles.adjustSliderRow} style={{ marginTop: 16 }}>
+                <label>
+                  <span>Brush Size</span>
+                  <strong>{editorStore.brushSize}px</strong>
+                </label>
+                <input
+                  type="range"
+                  min={2}
+                  max={48}
+                  value={editorStore.brushSize}
+                  onChange={(e) =>
+                    editorStore.setBrushSize(Number(e.target.value))
+                  }
+                />
+              </div>
+
+              <button
+                type="button"
+                className={`${styles.wideButton}`}
+                style={{
+                  background: hasBrushStrokes ? '#7866ed' : undefined,
+                  color: hasBrushStrokes ? '#fff' : undefined,
+                  borderColor: hasBrushStrokes ? '#7866ed' : undefined,
+                }}
+                onClick={saveBrushAsLayer}
+              >
+                <CheckCircle2 size={14} /> Save Drawing as Layer
+              </button>
+              <button
+                type="button"
+                className={styles.wideButton}
+                onClick={clearBrushCanvas}
+              >
+                <Trash2 size={14} /> Clear Strokes
+              </button>
+            </section>
+          )}
+
           {editorStore.activePanel === 'uploads' && (
             <section>
               <p className={styles.panelCopy}>
-                Upload an image from your device. Images stay in this
-                browser&apos;s saved design.
+                Upload a photo from your device to edit with Photoshop-style
+                filters, rotation, shadows, and blend modes.
               </p>
               <input
                 ref={imageInputRef}
@@ -698,7 +1260,8 @@ export const StudioPage = observer(function StudioPage() {
                 <small>PNG, JPG, WEBP (max 5 MB)</small>
               </button>
               <div className={styles.panelNote}>
-                Tip: select an image on the canvas to move and resize it.
+                Tip: switch to the <strong>Photo</strong> tab after uploading to
+                adjust brightness, contrast, blur, and filters.
               </div>
             </section>
           )}
@@ -706,7 +1269,7 @@ export const StudioPage = observer(function StudioPage() {
           {editorStore.activePanel === 'background' && (
             <section>
               <p className={styles.panelCopy}>
-                Choose a background for your page.
+                Choose a background color for your canvas.
               </p>
               <label className={styles.fieldLabel} htmlFor="backgroundColor">
                 Canvas background
@@ -746,16 +1309,22 @@ export const StudioPage = observer(function StudioPage() {
 
         <section className={styles.stageArea}>
           <div className={styles.stageTopline}>
-            <span>PAGE 1 · {CANVAS_WIDTH} × {CANVAS_HEIGHT} px</span>
+            <span>
+              PAGE 1 · {CANVAS_WIDTH} × {CANVAS_HEIGHT} px
+            </span>
             <span className={styles.stackBadge}>
-              TypeScript · React · MobX · RxJS
+              Photoshop Filters · Blend Modes · HD 2x Export
             </span>
           </div>
 
           <div
             ref={stageScrollRef}
             className={styles.stageScroll}
-            onPointerDown={() => editorStore.selectElement(null)}
+            onPointerDown={() => {
+              if (!editorStore.brushActive) {
+                editorStore.selectElement(null);
+              }
+            }}
           >
             <div
               className={styles.stageViewport}
@@ -765,7 +1334,6 @@ export const StudioPage = observer(function StudioPage() {
               }}
             >
               <div
-                ref={canvasRef}
                 className={`${styles.designCanvas} ${
                   editorStore.showGrid ? styles.showGrid : ''
                 }`}
@@ -775,7 +1343,7 @@ export const StudioPage = observer(function StudioPage() {
                 }}
                 aria-label="Design canvas"
                 onPointerDown={(e) => {
-                  if (e.target === e.currentTarget) {
+                  if (e.target === e.currentTarget && !editorStore.brushActive) {
                     editorStore.selectElement(null);
                   }
                 }}
@@ -784,7 +1352,7 @@ export const StudioPage = observer(function StudioPage() {
                   <div className={styles.canvasEmpty}>
                     <ImageIcon size={36} strokeWidth={1.5} />
                     <strong>Your canvas is ready</strong>
-                    <span>Add text, shapes or images to begin.</span>
+                    <span>Add text, shapes, drawings or photos to begin.</span>
                     <div className={styles.emptyActions}>
                       <button
                         type="button"
@@ -809,6 +1377,7 @@ export const StudioPage = observer(function StudioPage() {
                       element={el}
                       selected={editorStore.selectedId === el.id}
                       editing={editorStore.editingTextId === el.id}
+                      interactive={!editorStore.brushActive}
                       onStartDrag={handleStartDrag}
                       onStartResize={handleStartResize}
                       onDoubleClickText={(id) =>
@@ -819,6 +1388,25 @@ export const StudioPage = observer(function StudioPage() {
                       }
                     />
                   ))
+                )}
+
+                {editorStore.brushActive && (
+                  <>
+                    <div className={styles.brushBanner}>
+                      Brush Mode Active — draw on canvas, then click &ldquo;Save
+                      Drawing as Layer&rdquo;
+                    </div>
+                    <canvas
+                      ref={brushCanvasRef}
+                      width={CANVAS_WIDTH}
+                      height={CANVAS_HEIGHT}
+                      className={styles.brushCanvas}
+                      onPointerDown={handleBrushDown}
+                      onPointerMove={handleBrushMove}
+                      onPointerUp={handleBrushUp}
+                      onPointerLeave={handleBrushUp}
+                    />
+                  </>
                 )}
               </div>
             </div>
@@ -888,7 +1476,7 @@ export const StudioPage = observer(function StudioPage() {
         <aside className={styles.propertiesPanel}>
           <div className={styles.panelHeading}>
             <div>
-              <p className={styles.eyebrow}>CUSTOMIZE</p>
+              <p className={styles.eyebrow}>PHOTOSHOP LAYERS</p>
               <h2>Layers</h2>
             </div>
           </div>
@@ -907,7 +1495,7 @@ export const StudioPage = observer(function StudioPage() {
                 <span>
                   {selected.type.charAt(0).toUpperCase() +
                     selected.type.slice(1)}{' '}
-                  layer selected
+                  · {selected.blendMode ?? 'normal'}
                 </span>
               </>
             ) : (
@@ -928,45 +1516,62 @@ export const StudioPage = observer(function StudioPage() {
             {editorStore.sortedLayersDescending.length === 0 ? (
               <p className={styles.emptyLayers}>Your layers will appear here.</p>
             ) : (
-              editorStore.sortedLayersDescending.map((el) => (
-                <button
-                  key={el.id}
-                  type="button"
-                  className={`${styles.layerRow} ${
-                    editorStore.selectedId === el.id ? styles.layerRowActive : ''
-                  }`}
-                  onClick={() => editorStore.selectElement(el.id)}
-                >
-                  {el.type === 'text' ? (
-                    <Type size={13} />
-                  ) : el.type === 'image' ? (
-                    <ImageIcon size={13} />
-                  ) : (
-                    <Shapes size={13} />
-                  )}
-                  <span>{el.label}</span>
-                  {el.locked ? <Lock size={12} /> : <GripHorizontal size={12} />}
-                </button>
-              ))
+              editorStore.sortedLayersDescending.map((el) => {
+                const isHidden = el.visible === false;
+                return (
+                  <div
+                    key={el.id}
+                    className={`${styles.layerRowWrap} ${
+                      isHidden ? styles.layerHidden : ''
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      className={`${styles.layerRow} ${
+                        editorStore.selectedId === el.id
+                          ? styles.layerRowActive
+                          : ''
+                      }`}
+                      onClick={() => editorStore.selectElement(el.id)}
+                    >
+                      {el.type === 'text' ? (
+                        <Type size={13} />
+                      ) : el.type === 'image' ? (
+                        <ImageIcon size={13} />
+                      ) : (
+                        <Shapes size={13} />
+                      )}
+                      <span>{el.label}</span>
+                      {el.locked ? <Lock size={12} /> : <GripHorizontal size={12} />}
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.layerEyeBtn}
+                      aria-label={isHidden ? `Show ${el.label}` : `Hide ${el.label}`}
+                      onClick={() => editorStore.toggleVisibility(el.id)}
+                    >
+                      {isHidden ? <EyeOff size={13} /> : <Eye size={13} />}
+                    </button>
+                  </div>
+                );
+              })
             )}
           </div>
 
-          <div className={styles.layerActions}>
+          <div className={styles.quickRow}>
             <button
               className={styles.wideButton}
               type="button"
               onClick={() => editorStore.bringForward()}
             >
-              <ArrowUp size={13} />
-              Bring forward
+              <ArrowUp size={13} /> Forward
             </button>
             <button
               className={styles.wideButton}
               type="button"
               onClick={() => editorStore.sendBackward()}
             >
-              <ArrowDown size={13} />
-              Send backward
+              <ArrowDown size={13} /> Back
             </button>
           </div>
 
@@ -975,9 +1580,27 @@ export const StudioPage = observer(function StudioPage() {
               !selected ? styles.selectedPropertiesDisabled : ''
             }`}
           >
+            <label className={styles.fieldLabel} htmlFor="blendMode">
+              Blend Mode
+            </label>
+            <select
+              id="blendMode"
+              className={styles.compactSelect}
+              disabled={!selected}
+              value={selected?.blendMode ?? 'normal'}
+              onChange={(e) =>
+                editorStore.setBlendMode(e.target.value as BlendMode)
+              }
+            >
+              {BLEND_MODES.map((m) => (
+                <option key={m.value} value={m.value}>
+                  {m.label}
+                </option>
+              ))}
+            </select>
+
             <label className={styles.fieldLabel} htmlFor="elementOpacity">
-              Opacity{' '}
-              <span>{Math.round((selected?.opacity ?? 1) * 100)}%</span>
+              Opacity <span>{Math.round((selected?.opacity ?? 1) * 100)}%</span>
             </label>
             <input
               id="elementOpacity"
@@ -989,19 +1612,35 @@ export const StudioPage = observer(function StudioPage() {
               onChange={(e) =>
                 editorStore.setOpacity(Number(e.target.value), false)
               }
-              onMouseUp={(e) =>
-                editorStore.setOpacity(
-                  Number((e.target as HTMLInputElement).value),
-                  true,
-                )
-              }
-              onTouchEnd={(e) =>
-                editorStore.setOpacity(
-                  Number((e.target as HTMLInputElement).value),
-                  true,
-                )
-              }
+              onMouseUp={() => editorStore.commitSnapshot()}
             />
+
+            <label className={styles.fieldLabel} htmlFor="elementRotation">
+              Rotation <span>{selected?.rotation ?? 0}°</span>
+            </label>
+            <input
+              id="elementRotation"
+              type="range"
+              min={-180}
+              max={180}
+              disabled={!selected}
+              value={selected?.rotation ?? 0}
+              onChange={(e) =>
+                editorStore.setRotation(Number(e.target.value), false)
+              }
+              onMouseUp={() => editorStore.commitSnapshot()}
+            />
+
+            <label className={styles.checkRow}>
+              <input
+                type="checkbox"
+                disabled={!selected}
+                checked={selected?.shadow ?? false}
+                onChange={() => editorStore.toggleShadow()}
+              />
+              Drop shadow
+            </label>
+
             <label className={styles.checkRow}>
               <input
                 type="checkbox"

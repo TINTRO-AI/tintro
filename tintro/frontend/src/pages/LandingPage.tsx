@@ -1,6 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { ArrowUp, Search } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import {
+  ArrowRight,
+  ArrowUp,
+  Film,
+  Search,
+  SlidersHorizontal,
+  Sparkles,
+} from 'lucide-react';
 import {
   FAQS,
   HERO_ILLUSTRATION,
@@ -108,6 +115,7 @@ export function LandingPage() {
 
         <nav className={styles.navLinks} aria-label="Primary navigation">
           <a href="#home">Home</a>
+          <a href="#tools">Tools</a>
           <a href="#templates">Templates</a>
           <a href="#features">Features</a>
           <a href="#contact">Contact</a>
@@ -142,9 +150,9 @@ export function LandingPage() {
               <span>Design Your Empire</span>
             </h1>
             <p>
-              Expand your thoughts with modern templates, smooth motion and
-              premium design experience — powered by TypeScript, React, MobX
-              &amp; RxJS.
+              All-in-one creative studio: Canva-style templates &amp; layers,
+              Photoshop-style photo editing, and an InShot-style video maker —
+              powered by TypeScript, React, MobX &amp; RxJS.
             </p>
             <div className={styles.heroActions}>
               <button
@@ -166,6 +174,76 @@ export function LandingPage() {
               </button>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section className={styles.suiteSection} id="tools">
+        <div className={styles.sectionHeading}>
+          <span className={styles.sectionTag}>ONE CONNECTED WORKFLOW</span>
+          <h2>Create Step by Step</h2>
+          <p>Move seamlessly from design to photo editing to video reels.</p>
+        </div>
+
+        <div className={styles.suiteGrid}>
+          <Link to="/studio" className={styles.suiteCard}>
+            <div className={styles.suiteTop}>
+              <span
+                className={styles.suiteIcon}
+                style={{ background: 'linear-gradient(135deg, #7866ed, #a78bfa)' }}
+              >
+                <Sparkles size={22} />
+              </span>
+              <span className={styles.suiteStep}>STEP 01</span>
+            </div>
+            <h3>Design Studio</h3>
+            <p>
+              Start with 8+ templates, vector shapes, text styling, freehand
+              brush strokes, and HD 2x PNG export.
+            </p>
+            <span className={styles.suiteCta}>
+              Launch Studio <ArrowRight size={15} />
+            </span>
+          </Link>
+
+          <Link to="/studio?panel=adjust" className={styles.suiteCard}>
+            <div className={styles.suiteTop}>
+              <span
+                className={styles.suiteIcon}
+                style={{ background: 'linear-gradient(135deg, #0ea5e9, #6366f1)' }}
+              >
+                <SlidersHorizontal size={22} />
+              </span>
+              <span className={styles.suiteStep}>STEP 02</span>
+            </div>
+            <h3>Photo Editor</h3>
+            <p>
+              Apply Photoshop-style filters, brightness, contrast, blur, flip,
+              rotation, blend modes, shadows, and layer visibility.
+            </p>
+            <span className={styles.suiteCta}>
+              Edit Photos <ArrowRight size={15} />
+            </span>
+          </Link>
+
+          <Link to="/video" className={styles.suiteCard}>
+            <div className={styles.suiteTop}>
+              <span
+                className={styles.suiteIcon}
+                style={{ background: 'linear-gradient(135deg, #f43f5e, #fb923c)' }}
+              >
+                <Film size={22} />
+              </span>
+              <span className={styles.suiteStep}>STEP 03</span>
+            </div>
+            <h3>Video Maker</h3>
+            <p>
+              Send designs into an InShot-style timeline with 16:9 / 9:16
+              ratios, transitions, music loops, and WebM export.
+            </p>
+            <span className={styles.suiteCta}>
+              Create Video <ArrowRight size={15} />
+            </span>
+          </Link>
         </div>
       </section>
 

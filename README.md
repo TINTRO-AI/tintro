@@ -30,11 +30,12 @@ tintro/
 
 ## Routes
 
-- `/` — Landing page
+- `/` — Landing page (3-step Creative Suite showcase, template search, category filters, FAQ)
 - `/login` — Sign In (links directly to `/signup`, preserving entered email)
 - `/signup` — Sign Up (links directly to `/login`, preserving entered email)
-- `/home` — Template dashboard with persistent favorites and Sign out
-- `/studio` — Interactive `1080 × 700` design canvas editor with PNG export
+- `/home` — Workspace dashboard with Creative Suite launch cards, 8 templates, persistent favorites, and Sign out
+- `/studio` — Design Studio & Photoshop-style Photo Editor (`/studio?panel=adjust`): 8 templates, 7 vector shapes, freehand brush layer, filters, blend modes, rotation, flip, shadows, layer visibility, **To Video** bridge, and native 2x Canvas PNG export
+- `/video` — InShot-style Video Maker: multi-clip timeline, `16:9` / `9:16` / `1:1` / `4:5` ratios, transitions, Ken Burns motion, text overlays, color grading, Web Audio synth music loops, and WebM export
 
 ## Run Locally
 

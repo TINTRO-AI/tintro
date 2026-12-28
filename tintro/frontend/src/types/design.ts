@@ -1,8 +1,24 @@
 export type ElementType = 'text' | 'shape' | 'image';
 
-export type ShapeKind = 'rectangle' | 'circle' | 'line';
+export type ShapeKind =
+  | 'rectangle'
+  | 'rounded'
+  | 'circle'
+  | 'line'
+  | 'triangle'
+  | 'star'
+  | 'diamond';
 
 export type TextAlign = 'left' | 'center' | 'right';
+
+export type BlendMode =
+  | 'normal'
+  | 'multiply'
+  | 'screen'
+  | 'overlay'
+  | 'darken'
+  | 'lighten'
+  | 'difference';
 
 export type FontFamily =
   | 'DM Sans'
@@ -17,12 +33,34 @@ export type EditorPanelId =
   | 'templates'
   | 'text'
   | 'elements'
+  | 'adjust'
+  | 'draw'
   | 'uploads'
   | 'background';
 
 export type SaveStatus = 'saved' | 'saving' | 'error';
 
 export type ResizeHandlePosition = 'nw' | 'ne' | 'sw' | 'se';
+
+export interface ImageFilters {
+  brightness: number; // 0-200 (%)
+  contrast: number; // 0-200 (%)
+  saturation: number; // 0-200 (%)
+  sepia: number; // 0-100 (%)
+  grayscale: number; // 0-100 (%)
+  hueRotate: number; // -180 to 180 (deg)
+  blur: number; // 0-16 (px)
+}
+
+export const DEFAULT_IMAGE_FILTERS: ImageFilters = {
+  brightness: 100,
+  contrast: 100,
+  saturation: 100,
+  sepia: 0,
+  grayscale: 0,
+  hueRotate: 0,
+  blur: 0,
+};
 
 export interface BaseCanvasElement {
   id: string;
@@ -35,6 +73,12 @@ export interface BaseCanvasElement {
   opacity: number;
   zIndex: number;
   locked: boolean;
+  rotation?: number; // degrees (-180 to 180)
+  visible?: boolean; // defaults to true
+  blendMode?: BlendMode;
+  shadow?: boolean;
+  flipX?: boolean;
+  flipY?: boolean;
 }
 
 export interface TextCanvasElement extends BaseCanvasElement {
@@ -58,6 +102,9 @@ export interface ShapeCanvasElement extends BaseCanvasElement {
 export interface ImageCanvasElement extends BaseCanvasElement {
   type: 'image';
   src: string;
+  filters?: ImageFilters;
+  filterPreset?: string;
+  borderRadius?: number;
 }
 
 export type CanvasElement =
@@ -112,6 +159,8 @@ export interface HomeTemplateItem {
   starterId: string;
 }
 
+export type PresetCategory = 'all' | 'social' | 'poster' | 'business';
+
 export type CanvasElementDraft =
   | Omit<TextCanvasElement, 'id'>
   | Omit<ShapeCanvasElement, 'id'>
@@ -120,6 +169,7 @@ export type CanvasElementDraft =
 export interface StarterPreset {
   id: string;
   title: string;
+  category: Exclude<PresetCategory, 'all'>;
   description: string;
   background: string;
   previewGradient: string;

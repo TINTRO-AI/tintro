@@ -1,10 +1,12 @@
 import { createContext, useContext, useEffect, useMemo, type ReactNode } from 'react';
 import { EditorStore } from './EditorStore';
+import { VideoStore } from './VideoStore';
 import { WorkspaceStore } from './WorkspaceStore';
 
 export interface RootStore {
   editorStore: EditorStore;
   workspaceStore: WorkspaceStore;
+  videoStore: VideoStore;
 }
 
 const RootStoreContext = createContext<RootStore | null>(null);
@@ -14,6 +16,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     () => ({
       editorStore: new EditorStore(),
       workspaceStore: new WorkspaceStore(),
+      videoStore: new VideoStore(),
     }),
     [],
   );
